@@ -1,0 +1,10 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['Pixel 7'],deviceScaleFactor:1});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.stack||e.message));
+await p.route('**/index.html',r=>r.fulfill({body:'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}</style>'+fs.readFileSync('../app/index.html'),headers:{'content-type':'text/html; charset=utf-8'}}));
+await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
+await p.click('#nav [data-nav=games]'); await p.click('[data-act=games-play]'); await p.waitForTimeout(300);
+console.log('playsetup acts:', await p.evaluate(()=>[...document.querySelectorAll('[data-act]')].map(e=>e.dataset.act+':'+(e.offsetParent?'v':'h')).join(' ')));
+await p.click('#nav [data-nav=train]'); await p.waitForTimeout(300); await p.click('[data-act=train-puzzle]'); await p.waitForTimeout(800);
+console.log('puzzle acts:', await p.evaluate(()=>[...document.querySelectorAll('[data-act]')].map(e=>e.dataset.act+':'+(e.offsetParent?'v':'h')).join(' ')));
+console.log(errs); await b.close();})();

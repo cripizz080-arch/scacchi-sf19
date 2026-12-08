@@ -1,0 +1,11 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const p=await ctx.newPage();
+await p.route('**/index.html',r=>r.fulfill({body:'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'+fs.readFileSync('/tmp/claude-0/-home-user/5bc8b060-d45f-5680-8fc2-de9ddc8dbea5/scratchpad/app/index.html'),headers:{'content-type':'text/html; charset=utf-8'}}));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);
+await p.screenshot({path:'m_a.png'});
+await p.screenshot({path:'m_a_full.png',fullPage:true});
+await p.$eval('#btn-start',e=>e.click());await p.waitForTimeout(300);
+for(let i=0;i<2;i++) await p.$eval('[data-act=key]',e=>e.click()); await p.waitForTimeout(400);
+await p.evaluate(()=>scrollTo(0,0)); await p.screenshot({path:'m_b.png'});
+await p.screenshot({path:'m_b_full.png',fullPage:true});
+await b.close();})();

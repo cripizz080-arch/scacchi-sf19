@@ -1,0 +1,14 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{ window.claude={use:async n=>n==='sample'?(async()=>({text:'x'})):null}; });
+await p.route('**/index.html',r=>r.fulfill({body:'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'+fs.readFileSync('../app/index.html'),headers:{'content-type':'text/html; charset=utf-8'}}));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);
+await p.screenshot({path:'n_a.png'});
+await p.click('#btn-start');await p.waitForTimeout(300);
+for(let i=0;i<2;i++) await p.click('[data-act=key]'); await p.waitForTimeout(400);
+await p.waitForTimeout(600); await p.screenshot({path:'n_b.png'});
+await p.click('#c-next'); await p.waitForTimeout(700); await p.screenshot({path:'n_c.png'});
+await p.click('[data-act=new]').catch(()=>{}); 
+await p.click('.tab[data-tab=sum]'); await p.click('[data-act=new]'); await p.waitForTimeout(300); await p.screenshot({path:'n_d.png'});
+console.log('ERRS',errs);await b.close();})();

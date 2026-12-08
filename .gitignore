@@ -1,0 +1,6 @@
+*.jks
+*.keystore
+*.pass
+android/build*/
+android/proj/assets/
+node_modules/
