@@ -21,4 +21,7 @@ jobs:
           echo "--- build"; gh api -X POST "repos/$R/pages/builds" || true
           sleep 60
           echo "--- stato finale"; gh api "repos/$R/pages" || true
+          for u in "https://raw.githack.com/$R/gh-pages/index.html" "https://rawcdn.githack.com/$R/gh-pages/index.html" "https://cdn.statically.io/gh/$R/gh-pages/index.html" "https://cdn.jsdelivr.net/gh/$R@gh-pages/index.html"; do
+            echo "--- $u"; curl -sL -o /tmp/p -w '%{http_code} %{content_type}\n' "$u"; grep -o '<title>[^<]*' /tmp/p | head -1
+          done
           echo "--- prova sito"; curl -s -o /dev/null -w '%{http_code}\n' "https://${R%%/*}.github.io/${R#*/}/" || true
