@@ -8,7 +8,8 @@ Allenamento intensivo di scacchi per Android, con Stockfish 19 sul telefono. Gra
 - **Leggera** (`ScacchiSF19-leggera.apk`, 2 MB): Stockfish 19 Lite.
 
 ## Cosa fa
-- Puzzle continui su 20 temi tattici (oltre 7.600 posizioni verificate), con la difficoltà che si adatta per farti risolvere circa l’85%.
+- Puzzle continui su 24 temi tattici (oltre 9.400 posizioni verificate), con la difficoltà che si adatta per farti risolvere circa l’85%.
+- Profilo tattico personale: stima con incertezza per ogni tema, debolezze rilevate solo quando sono statisticamente significative, poi allenate, ricontrollate con un test e verificate a distanza di una settimana; confronto fra puzzle e partite.
 - Gli errori tornano dopo pochi puzzle e nei giorni seguenti.
 - Sfida a tempo, Sopravvivenza, metodo Woodpecker.
 - Programma fisso da 30 o 60 minuti al giorno.

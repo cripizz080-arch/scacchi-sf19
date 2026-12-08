@@ -639,3 +639,207 @@ Confronto completo con app e scuole in `docs/CONFRONTO_APP.md`.
 **Calendario** dei giorni di fuoco (ultime 5 settimane) in Progressi (`train.fireDays`).
 
 **Scacchiere sbloccabili**: le 5 di sempre restano libere; nuove a livello 5 (Notte), 10 (Viola), 15 (Ghiaccio), 20 (Rubino), 25 (Smeraldo), 30 (Oro). Si scelgono in Progressi o con il pulsante del tema.
+
+## 21. Versione 3.8: modello individuale delle competenze tattiche
+
+Codice: `src/train/cogn.js` (puro, 19 test in `tests/cogn.test.mjs`), collegato in `index.html`. Prova dell'interfaccia: `build/v38_t.cjs`.
+
+### Audit prima delle modifiche
+
+**Già presente e mantenuto senza riscriverlo**
+- Profilo con 13 competenze (Glicko con incertezza, stati, verifica a sorpresa): `model.js`.
+- Ripasso con stabilità e recuperabilità ispirato a FSRS: `srs.js`.
+- Cause degli errori in partita ed esercizi derivati: `errtype.js`.
+- Sessioni intercalate di 15, 30 e 45 minuti; intensivo all'85%; Woodpecker; Processo completo; Maestro; repertorio; 7.621 puzzle verificati.
+
+**Mancanze rispetto alla richiesta**
+- 4 dei temi richiesti non avevano esercizi: sovraccarico, mossa intermedia, sgombero, raggi X.
+- Per tema c'erano solo contatori (giuste/prove, ultime 15). Mancavano:
+  - una stima con incertezza;
+  - l'evoluzione nel tempo;
+  - i tipi di errore;
+  - la distinzione fra competenza consolidata e serie fortunata.
+- La debolezza di un tema era la sola percentuale di errori, senza test di significatività: pochi errori bastavano. Inoltre non c'era né un controllo successivo né una verifica a distanza.
+- Un errore tornava sempre nella stessa posizione, quindi si misurava il ricordo della posizione e non la comprensione del principio.
+- Il Processo completo non valutava separatamente prima mossa, risposte dell'avversario e profondità.
+- Dalle partite si ricavavano solo gli errori, non le occasioni trovate, quindi il trasferimento puzzle → partita non si poteva misurare.
+
+**Problemi trovati**
+- Il Processo completo chiamava "linea forzata" la variante di riferimento di Stockfish, senza verificare che fosse forzata. Ora si chiama "variante di riferimento (Stockfish)".
+- Nella copia pubblicata su GitHub mancava la nota sulle licenze in Progressi. Ora c'è di nuovo, con il link al codice sorgente.
+
+### Temi nuovi (1.839 puzzle)
+- Fonte: database pubblico Lichess (CC0), con difficoltà da 550 a 1.900, deviazione sotto 90, popolarità di almeno 85% e almeno 300 tentativi. Per ogni tema sono stati scelti 480 puzzle distribuiti su tutta la scala.
+- Mossa intermedia, sgombero e raggi X usano le etichette Lichess `intermezzo`, `clearance` e `xRayAttack`.
+- **Sovraccarico**: Lichess non ha questa etichetta, quindi si usa una regola sulla scacchiera, applicata ai puzzle di deviazione o di eliminazione del difensore. Il pezzo che risponde alla prima mossa:
+  - cattura l'esca;
+  - era l'unico difensore di almeno un altro pezzo (cavallo o più) attaccato.
+
+  Tre esempi controllati a mano sono veri sovraccarichi.
+- Ogni puzzle è stato ricontrollato con Stockfish 19 (profondità 14, due varianti) con la stessa regola della 3.4:
+
+  | Tema | Tenuti |
+  |---|---|
+  | Mossa intermedia | 460/480 |
+  | Sgombero | 454/480 |
+  | Raggi X | 466/480 |
+  | Sovraccarico | 459/480 |
+- I 20 temi richiesti corrispondono ai 24 del profilo (`REQUESTED_THEMES`). Due coppie della richiesta sono sinonimi e usano gli stessi esercizi:
+  - adescamento (decoy) e attrazione;
+  - deviazione e deviazione dei pezzi.
+
+### Registro dei tentativi (`train.alog`, ultimi 1.500)
+Un record per ogni puzzle tattico. Ne restano esclusi Sfida a tempo, esami ed esercizi dalle partite. Ogni record contiene:
+- temi e difficoltà dell'esercizio;
+- esito;
+- mosse del risolutore richieste (`sm`) e giocate giuste prima dell'eventuale errore (`sk`);
+- tempo totale e tempo della prima mossa giusta (`ms1`);
+- giorni dall'ultima esposizione alla stessa posizione (`gap`);
+- tipo di voce: nuovo, ripasso, posizione nuova dopo un errore, debolezza, test, verifica;
+- tipo di errore, ricavato solo da fatti registrati:
+
+| Tipo | Regola |
+|---|---|
+| colpo non visto | prima mossa sbagliata dopo almeno 4 s |
+| mossa affrettata | prima mossa sbagliata in meno di 4 s |
+| variante interrotta | prima mossa giusta, errore dopo |
+| soluzione chiesta | soluzione senza aver sbagliato una mossa |
+| con aiuto | suggerimento chiesto |
+
+### Profilo per tema (`train.tp`, storico giornaliero `train.tph`)
+- **Stima**: la stessa stima Glicko delle competenze, sulla difficoltà dell'esercizio.
+  - Il punteggio di un tentativo è 1 se giusto, 0,6 se giusto con il tutor, 0,25 se la prima mossa era giusta, 0 altrimenti.
+  - Peso 0,7 se l'esercizio ha più temi.
+  - Questo è il primo livello di "non solo percentuali": un errore su un puzzle difficile pesa meno di uno su un puzzle facile.
+- **Per ogni tema**:
+  - competenza ± 2 rd;
+  - giuste nelle ultime 12;
+  - mediana dei tempi;
+  - variazione in 30 giorni;
+  - errori ricorrenti;
+  - difficoltà raggiunta (70° percentile delle risolte);
+  - stabilità: riuscita a distanza di almeno 2 giorni e su posizioni nuove.
+- **Consolidata o fortunata**:
+  - "acquisita" usa le regole della 3.0: almeno 10 prove, limite di Wilson ≥ 60%, almeno 2 giorni e una verifica superata;
+  - "serie fortunata possibile" vale quando la riuscita recente è almeno del 75% ma una di quelle condizioni manca.
+- **Chi aggiorna dalla 3.7** riceve una stima iniziale dai contatori per tema (`seedThemes`):
+  - incertezza 200;
+  - al massimo 10 prove contate;
+  - la difficoltà affrontata non era registrata, quindi si assume il livello tattico e si sposta la stima in base al rapporto delle quote fra il tema e la media;
+  - con questa incertezza nessuna debolezza può essere confermata prima che arrivino prove nuove.
+
+### Rilevatore delle debolezze (`detectWeak`, `wdStep`, `train.wd`)
+1. **Rilevamento**. Un tema è confermato debole se la sua stima è di almeno 80 punti sotto l'intelligenza tattica complessiva e z ≥ 2,33.
+   - z = distacco / √(rdₜ² + errore²).
+   - Il 99% unilaterale, e non il 95%, serve perché i temi sono 24: al 95% un allievo con tutti i temi allo stesso livello avrebbe in media più di un falso allarme.
+   - Con z fra 0,8 e 2,33 il tema è solo **sospetto**: riceve qualche esercizio di misura, non allenamento.
+   - Un tema con almeno 3 occasioni in partita, di cui almeno metà mancate, è sospetto anche se nei puzzle va bene.
+2. **Temi collegati** (`RELATED`, scelta didattica): per esempio sovraccarico ↔ deviazione, eliminazione del difensore e attrazione. Entrano nella sessione mirata, un esercizio ogni tre.
+3. **Allenamento**:
+   - al massimo 2 debolezze insieme;
+   - esercizi alla stima del tema − 150 (circa 70% di riuscita);
+   - nell'intensivo i temi deboli hanno la precedenza nella scelta.
+4. **Test di controllo**, dopo almeno 25 esercizi mirati e 2 giorni: 10 esercizi mai visti **alla difficoltà di partenza**. Ne servono 7.
+5. **Verifica a distanza**, dopo 7 giorni: 6 esercizi mai visti alla stessa difficoltà. Ne servono 5, e il tema non deve essere più debole in modo significativo.
+6. Se il test o la verifica non riescono, il tema torna all'allenamento. Una debolezza superata che torna significativa è una **ricaduta**.
+7. **Falsi "superata"**. Se l'allievo non è migliorato (riuscita vera 50% alla difficoltà di partenza):
+   - il test passa per caso nel 17% dei casi;
+   - la verifica nell'11%;
+   - insieme circa il 2%. La simulazione nei test lo conferma: sotto il 6%.
+
+   Un allievo migliorato di 300 punti sul tema li supera in più della metà dei casi.
+
+### Ripetizione: posizione ricordata o principio capito
+- Una scheda sbagliata almeno una volta alterna nei ripassi la stessa posizione e una **posizione nuova** con un tema in comune e difficoltà vicina (`reviewVariant`, `pickSibling`).
+- La posizione nuova aggiorna la scheda originale, quindi la ripetizione dilazionata resta una sola.
+- Nell'intensivo il secondo ritorno di un errore è una posizione nuova.
+- In Profilo, *Ritenzione* (stessa posizione dopo almeno 2 giorni) e *Comprensione del principio* (posizioni nuove) sono indicatori separati. Se la prima supera la seconda di almeno 20 punti, l'app lo segnala.
+
+### Calcolo profondo
+Il Processo completo registra in `train.calcLog`, valutate separatamente:
+- prima mossa;
+- candidate;
+- variante;
+- risposte dell'avversario giuste;
+- profondità senza errori rispetto alla variante di riferimento;
+- valutazione finale.
+
+### Trasferimento alle partite
+- Nelle partite analizzate con "Tu" come nome del tuo colore, una tua posizione è un'**occasione tattica** quando la mossa migliore:
+  - vale almeno 20 punti di probabilità di vittoria più della seconda;
+  - porta ad almeno il 60%.
+- L'occasione è trovata se hai giocato la migliore o una mossa entro 3 punti.
+- I temi dell'occasione sono quelli che `analyzeLine` riconosce nella variante di Stockfish.
+- **Indice di trasferimento**: occasioni trovate / occasioni, confrontato con la tua riuscita nei puzzle degli stessi temi.
+
+### Indicatori (`INDICATORS`, pagina "Profilo tattico")
+Ogni indicatore mostra nell'app la sua definizione e non viene calcolato sotto la soglia minima.
+
+| Indicatore | Definizione | Minimo |
+|---|---|---|
+| Intelligenza tattica (TIS) | Σ(muₜ/rdₜ²)/Σ(1/rdₜ²), errore 1/√Σ(1/rdₜ²), temi con ≥ 5 prove | 3 temi |
+| Precisione di calcolo | Σ mosse giuste prima dell'errore / Σ mosse richieste, ultimi 60 puzzle con ≥ 2 mosse tue | 10 puzzle |
+| Riconoscimento | prima mossa giusta entro 10 s / puzzle, ultimi 100 | 20 puzzle |
+| Calcolo profondo | media di prima mossa, candidate, variante, difese e valutazione, ultime 20 prove | 3 prove |
+| Ritenzione | stessa posizione dopo ≥ 2 giorni: risolte / rivedute (con Wilson) | 5 |
+| Comprensione del principio | posizioni nuove dopo un errore: risolte / proposte | 5 |
+| Progresso sulle debolezze | (stima oggi − stima al rilevamento) / distacco al rilevamento, fra 0 e 100% | 1 debolezza |
+| Trasferimento | occasioni trovate / occasioni (con Wilson), confronto con i puzzle degli stessi temi | 5 occasioni |
+
+- Lo storico è settimanale (`train.cogHist`, 104 settimane), con un grafico per indicatore.
+- **Dove si interrompe il calcolo**: errori per mossa del risolutore (prima, seconda, terza, oltre) e per tipo, sugli ultimi 200 puzzle.
+- Nessun indicatore viene convertito in Elo FIDE.
+
+### Metodo: evidenze, scelte di progetto, parti sperimentali
+**Evidenze** (studi di psicologia dell'apprendimento, in generale non sugli scacchi):
+- effetto della spaziatura: Cepeda e colleghi, 2006, meta-analisi;
+- effetto del recupero attivo: Roediger e Karpicke, 2006;
+- pratica intercalata: Rohrer e Taylor, 2007; risultati positivi soprattutto quando bisogna distinguere fra tipi di problema;
+- feedback: Hattie e Timperley, 2007;
+- pratica deliberata: Ericsson, Krampe e Tesch-Römer, 1993;
+- negli scacchi:
+  - Charness e colleghi (2005) trovano che lo studio individuale serio è associato al livello, ma lo studio è di correlazione;
+  - Chase e Simon (1973) e Gobet descrivono il riconoscimento di schemi ("chunk").
+
+**Scelte di progetto, non tarate su dati**:
+- tutte le soglie: 10 s, 4 s, 20 punti di probabilità, 80 punti, z 2,33, 25 esercizi, 7/10, 5/6, 7 giorni;
+- i pesi dei temi multipli;
+- i temi collegati;
+- la stima di partenza per chi aggiorna.
+
+**Sperimentale**:
+- indice di trasferimento;
+- confronto posizione ricordata / principio capito;
+- percorso delle debolezze;
+- regola del sovraccarico.
+
+I test verificano la correttezza e la coerenza dei calcoli, anche con allievi simulati. Non dimostrano che il metodo faccia migliorare più di altri: **nessun algoritmo di SF19 è validato scientificamente**, e l'app lo dichiara nella pagina Profilo.
+
+### Test della 3.8
+- `tests/cogn.test.mjs`, 19 test:
+  - tipi di errore;
+  - aggiornamento del profilo;
+  - serie fortunata contro competenza consolidata;
+  - indicatori e soglie;
+  - rilevamento in 10 allievi simulati con un tema debole di 350 punti: trovato in almeno 8;
+  - falsi allarmi in 20 allievi simulati con tutti i temi uguali: in media meno di 0,6 temi confermati su 24;
+  - debolezze sospettate dalle partite;
+  - tutto il percorso delle debolezze, compresi test fallito e ricaduta;
+  - probabilità di "superata" per caso;
+  - ripassi alternati;
+  - parti del calcolo;
+  - occasioni e trasferimento;
+  - stima iniziale per chi aggiorna.
+- `build/v38_t.cjs` (Pixel 7 emulato):
+  - debolezza rilevata all'apertura di Tattica;
+  - sessione con ripasso in posizione nuova e voci mirate;
+  - registro e profilo salvati;
+  - Processo completo con le parti del calcolo;
+  - partita analizzata che produce occasioni;
+  - pagina Profilo con 8 indicatori, senza scorrimento orizzontale e senza errori.
+
+### Limiti noti della 3.8
+- Il trasferimento richiede partite analizzate in cui il tuo colore si chiama "Tu".
+- I temi di un'occasione in partita dipendono dal riconoscitore automatico, che conosce 18 dei 24 temi: pezzo indifeso, difesa, sovraccarico, mossa intermedia, sgombero e raggi X non vengono riconosciuti nelle partite (l'occasione conta comunque nel totale).
+- La difficoltà dei puzzle è il rating Lichess (giocatori online), non una scala universale.
+- Nessuna prova su utenti reali: le soglie andranno riviste con l'uso.

@@ -382,6 +382,11 @@ body.page .panel{max-height:none;position:static}
 .skbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13.5px}
 .skbar .range{grid-column:1/3}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cgi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:720px){.cgi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cgi>div{background:var(--panel-3);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}.cgi>div>span{font-size:12px;color:var(--fg-2);font-weight:700}.cgi b{font-size:22px;font-variant-numeric:tabular-nums;color:#fff}.cgi b small{font-size:13px;color:var(--fg-3);font-weight:600}.cgi em{font-style:normal;font-size:11.5px;color:var(--fg-3);line-height:1.35}
+.cgi details summary{font-size:11.5px;color:var(--fg-3);cursor:pointer}.cgi details small{display:block;font-size:11.5px;color:var(--fg-2);line-height:1.4;margin-top:4px}.spk{width:100%;height:28px}.spk0{font-size:11px;color:var(--fg-3)}
+.bpb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;height:110px;margin:6px 0}.bpb>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.bpb i{display:block;width:60%;background:#e0503c;border-radius:4px 4px 0 0;min-height:2px}.bpb b{font-size:13px}.bpb small{font-size:11px;color:var(--fg-3);text-align:center}
+.sklist{display:flex;flex-direction:column;gap:6px}.cglink{margin-top:8px;align-self:flex-start}.muted{color:var(--fg-3);font-size:12.5px}
 .kpis div{background:var(--panel-3);border-radius:12px;padding:12px 8px;text-align:center}
 .kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpis span{font-size:12px;color:var(--fg-3)}
 .kpis em{display:block;font-style:normal;font-size:11.5px;color:var(--fg-3);margin-top:2px}
@@ -547,6 +552,7 @@ import { describe as describePos, miniPosition, attackersQuestion, checksQuestio
 import { caroKann, whiteE4, blackD4, emptyTree as repEmpty, addLine as repAddLine, nodeAt as repNodeAt, removeAt as repRemoveAt, fenAt as repFenAt, drillPositions, judgeRepMove, opponentReply, countNodes, leaves as repLeaves } from './src/learn/repertoire.js';
 import { weeklyReport } from './src/train/report.js';
 import { TACTIC_NAMES, TACTIC_THEORY, topicUpdate, weakness, weakTopics, tacticPlan, woodpeckerSet, cycleSummary, xpFor, levelOf, stars, missions, intStep, intRetry, intTakeRetry, intPickTopic, comboMult, fireUpdate, fireState, chestRoll, ACHIEVEMENTS, newAchievements, weekXp, tired, QUESTS, dailyQuests, questValue, LEAGUES, ghostRank, leagueUpdate, fireRepair, BOARD_THEMES } from './src/train/tactics.js';
+import { PROFILE_TOPICS, REQUESTED_THEMES, failType, attemptScore, logAttemptRec, themeUpdate, themeSnapshot, themeRow, INDICATORS, tisScore, calcAccuracy, patternRecognition, deepCalc, retention, wdStep, wdItems, wdProgress, seedThemes, WD_STATES, WD, relatedCheck, reviewVariant, pickSibling, calcParts, opportunity, transferStats, cogSnapshot, breakPoints, FAIL_NAMES } from './src/train/cogn.js';
 import { gradeAttempt, review as srsReview, newCard, retrievability, dueCards, cardStatus, measuredRetention, migrateOldSrs, expectedMs, DAY as SDAY } from './src/train/srs.js';
 import { needScore, SKILLS, SKILL_NAME, skillsOf, applyResult, status as skillStatus, estimate, stability, reach, snapshot, seedFromLegacy, wilsonLow, CAUSE_SKILLS, rdNow } from './src/train/model.js';
 import { planSession, LENGTHS, sessionSummary, COST } from './src/train/session.js';
@@ -1105,9 +1111,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---- pannello ---- */
 function setTab(t){ tab=t; document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t)); renderPanel(); }
-const PAGES={home:1, tactics:1, maestro:1, games:1, progressp:1, rep:1};
+const PAGES={home:1, tactics:1, maestro:1, games:1, progressp:1, rep:1, cogn:1};
 function navSection(){
-  if(PAGES[view]) return {progressp:'progress'}[view]||view;
+  if(PAGES[view]) return {progressp:'progress', cogn:'progress'}[view]||view;
   if(view==='train') return 'train';
   if(TRAIN_BOARD.has(view)) return T?.intense||T?.wp||T?.tacLoop||SESS?.tac?'tactics':T?.repDrill?'rep':T?.labItem||T?.gameItem&&!T?.sessItem?'maestro':'train';
   if(view==='review') return 'maestro';
@@ -1117,7 +1123,7 @@ function navTo(sec){
   try{ flushPending(); }catch{} stopTrain(); clearInterval(examTimer); document.querySelector('.gameover')?.remove(); document.querySelector('.warnbox')?.remove();
   X=null; SEL=null; engine.halt(); if(SESS&&sec!=='train') SESS=null;
   if(sec==='train'){ T=null; flipped=false; return enterTrain('train'); }
-  T=null; flipped=false; view={home:'home',tactics:'tactics',maestro:'maestro',games:'games',progress:'progressp',rep:'rep'}[sec]||'home';
+  T=null; flipped=false; view={home:'home',tactics:'tactics',maestro:'maestro',games:'games',progress:'progressp',rep:'rep',cogn:'cogn'}[sec]||'home';
   PG={...PG, open:null}; buildSquares(); renderAll(); try{ scrollTo(0,0); }catch{}
 }
 let PG={acadSub:'tattica', maestroTab:'errori', open:null};
@@ -1125,7 +1131,7 @@ function renderPanel(){
   const body=$('pbody');
   document.body.classList.toggle('page', !!PAGES[view]||['train','new','playsetup'].includes(view));
   document.querySelectorAll('#nav [data-nav]').forEach(b=>b.setAttribute('aria-current', b.dataset.nav===navSection()?'page':'false'));
-  if(PAGES[view]){ $('tabs').hidden=true; $('controls').hidden=true; $('mcoach').hidden=true; $('btn-new').hidden=true; $('ptitle').textContent={home:'Scacchi SF19',tactics:'Tattica',maestro:'Il mio maestro',games:'Partite',progressp:'Progressi',rep:'Repertorio'}[view]; return renderPage(body); }
+  if(PAGES[view]){ $('tabs').hidden=true; $('controls').hidden=true; $('mcoach').hidden=true; $('btn-new').hidden=true; $('ptitle').textContent={home:'Scacchi SF19',tactics:'Tattica',maestro:'Il mio maestro',games:'Partite',progressp:'Progressi',rep:'Repertorio',cogn:'Profilo tattico'}[view]; return renderPage(body); }
   $('tabs').hidden = view!=='review';
   $('controls').hidden = view!=='review';
   if(view!=='review') renderMobileCoach();
@@ -1879,7 +1885,7 @@ function startMemo(){
     const left=T.memoEnd-performance.now(); const el=$('memo-t'); if(el) el.textContent=Math.ceil(Math.max(0,left)/1000)+' s';
     if(left<=0){ clearInterval(memoTimer); T.blindHidden=true; T.state='play'; T.t0=performance.now(); renderBoard(false); renderPanel(); } },100);
 }
-function recordResult(ok){ if(T?.task==='threat') try{ bumpDay('threat'); }catch{} legacyRecord(ok); try{ coachRecord(ok); }catch(e){ console.warn(e); } if(T?.intense) try{ intRecord(ok); }catch(e){ console.warn(e); } try{ qBump(ok); if(T?.intense&&INT?.streak&&ok) qMax('surv', INT.run); motivate(); }catch(e){ console.warn(e); } }
+function recordResult(ok){ try{ cognRecord(ok); }catch(e){ console.warn(e); } if(T?.task==='threat') try{ bumpDay('threat'); }catch{} legacyRecord(ok); try{ coachRecord(ok); }catch(e){ console.warn(e); } if(T?.intense) try{ intRecord(ok); }catch(e){ console.warn(e); } try{ qBump(ok); if(T?.intense&&INT?.streak&&ok) qMax('surv', INT.run); motivate(); }catch(e){ console.warn(e); } }
 const CHANCE={eval:0.2, exchange:1/3, pick:0.5};
 function exDesc(){ if(T.task&&T.task!=='calc') return {task:T.task}; if(T.task==='calc') return {task:'calc'}; if(T.gameItem) return T.gameItem.kind==='gthreat'?{task:'gthreat'}:{cause:T.gameItem.cause}; if(T.p?.kind) return {kind:T.p.kind}; return {themes:(T.p?.themes||[]).filter(x=>!/^mateIn/.test(x))}; }
 function exDiff(){ const p=T.p||{};
@@ -1892,12 +1898,15 @@ function cardMeta(){ const p=T.p, gi=T.gameItem; const solver=Math.ceil((p.moves
   const m={kind:p.kind||null, task:T.task||null, src:p.id||null, exp:expectedMs({solverMoves:solver})};
   if(gi) Object.assign(m,{p:gi.p, game:gi.label, cause:gi.cause, gkind:gi.kind});
   return m; }
+function cardRef(ok){ if(!cardable()) return null; const cs=tstats().cards||{};
+  if(T.sibOf) return cs[T.sibOf]?{id:T.sibOf, meta:{}}:null;   // posizione nuova al posto di quella sbagliata: conta come ripasso di quella
+  const id=T.gameItem?.id||puzzleId(T.p); if(T.intense&&ok&&!cs[id]) return null; return {id, meta:cardMeta()}; }
 function coachRecord(ok){
   if(!T||view==='coords') return;
   const now=Date.now(), ms=T.t0?Math.round(performance.now()-T.t0):null;
   const score=Math.max(0,Math.min(1,T.score ?? (ok?1:0)));
   const P={rec:{score, d:exDiff(), chance:chanceOf(), ms, now, motif:attemptMotifs()[0], verify:!!T.verify, w:T.mode==='rush'?0.5:1}, ex:exDesc(),
-    card: cardable()&&!(T.intense&&ok&&!tstats().cards?.[T.gameItem?.id||puzzleId(T.p)])?{id:T.gameItem?.id||puzzleId(T.p), meta:cardMeta()}:null, hint:!!T.usedHelp, type:T.sessItem?.type||T.task||'puzzle', topics:T.p?.topics||null};
+    card: cardRef(ok), hint:!!T.usedHelp, type:T.sessItem?.type||T.task||'puzzle', topics:T.p?.topics||null};
   T.recMs=ms; T.xpGain=xpFor(P.rec.d, score>=1, P.hint);
   if(T.tutorHint&&ok){ P.rec.score=0.6; P.attempts=2; }
   if(ok && P.rec.score>=1 && P.card && !T.intense){ T.pending=P; T.askConf=true; return; }   // prima chiedo quanto eri sicuro
@@ -2072,7 +2081,7 @@ function puzzleMove(from,to,promotion,dragged){
   const first = T.idx===(p.setup===false?0:1);
   if(judge(fen, p.moves[T.idx], uci, first?(p.accept||[]):[])==='wrong'){
     let mv; try{ mv=T.c.move({from,to,promotion}); }catch{ return renderBoard(false); }
-    sound(mv); T.state='wrong'; T.blindHidden=false; T.mark={sq:to,cls:'blunder'}; renderBoard(!dragged);
+    if(T.wrongMs==null&&T.t0) T.wrongMs=Math.round(performance.now()-T.t0); sound(mv); T.state='wrong'; T.blindHidden=false; T.mark={sq:to,cls:'blunder'}; renderBoard(!dragged);
     if(!T.failed){ T.failed=true; recordResult(false); }
     if(T.mode==='rush'){ T.rush.lives--; renderPanel(); const myT=T; setTimeout(()=>{ if(T===myT) nextRush(); },750); return; }
     if(T.exam){ EXAMST.errors++; EXAMST.results?.push({ok:false, theme:T.p.examTheme}); clearInterval(examTimer); renderPanel(); const myT=T; setTimeout(()=>{ if(T===myT) nextExam(); },900); return; }
@@ -2080,7 +2089,7 @@ function puzzleMove(from,to,promotion,dragged){
     explainWrong(T, fen, uci);
     return;
   }
-  const mv=T.c.move({from,to,promotion}); sound(mv); T.idx++; T.mark={sq:to,cls:'best'}; T.hintSq=null;
+  if(T.ms1==null&&T.t0) T.ms1=Math.round(performance.now()-T.t0); const mv=T.c.move({from,to,promotion}); sound(mv); T.idx++; T.mark={sq:to,cls:'best'}; T.hintSq=null;
   if(T.idx>=p.moves.length || T.c.isGameOver()){
     T.state='solved'; T.blindHidden=false; if(!T.failed) recordResult(!T.usedHelp); renderBoard(!dragged); renderPanel(); renderPlayers();
     if(!T.failed&&!T.usedHelp&&T.mode!=='rush'&&!T.exam){ const bd=document.getElementById('board'); bd?.classList.remove('flash'); void bd?.offsetWidth; bd?.classList.add('flash'); }
@@ -2248,6 +2257,7 @@ async function checkThink(){
   T.endEv=ev; const b=evalBucket(ev), evalScore = T.given===b?1:Math.abs(T.given-b)===1?0.4:0;
   T.parts={cand:candScore, line:lineScore, eval:evalScore, threat:threatScore}; T.score=threatScore==null?(candScore+lineScore+evalScore)/3:(candScore+lineScore+evalScore+threatScore)/4;
   const s=tstats(), now=Date.now(), ms=T.t0?Math.round(performance.now()-T.t0):null;
+  { const cp=calcParts(T.steps, sol, candScore, evalScore); T.cparts=cp; s.calcLog=[...(s.calcLog||[]), {t:now, first:cp.first, cand:cp.cand, line:cp.line, def:cp.def, vis:cp.vis, eval:cp.eval, plies:cp.plies, ms}].slice(-100); }
   for(const [task,sc,d] of [['cands',candScore,1100],['line',lineScore,1100+80*sol.length],['eval',evalScore,1050]]) s.model=applyResult(s.model,{task},{score:sc,d,now,ms,w:0.8,chance:task==='eval'?0.2:0});
   s.mhist=snapshot(s.mhist,s.model,now); addTime(s, ms); Object.assign(s, recordDay(s, now, s.rating)); saveStats(s);
   if(SESS) SESS.results.push({type:'think', score:T.score, skills:['candidates','calculation','evaluation'], ms});
@@ -2447,7 +2457,9 @@ async function runSessionItem(it){
   const it0=it;
   const extra={sessItem:it, verify:!!it.verify, target:it.target}, s=tstats(), [base,sub]=it.type.split(':');
   if(it.type==='lesson'){ const l=TLESSONS.find(x=>x.id===it.lesson); if(!l) return false; startLesson(l, extra); return true; }
-  if(it.type==='review'){ const c=s.cards?.[it.cardId]; return c ? startCard(c, extra) : false; }
+  if(it.type==='review'){ const c=s.cards?.[it.cardId]; if(!c) return false;
+    if(String(c.src||c.id).startsWith('A')&&reviewVariant(c)==='sibling'){ const P_=await tacticPool(), o=P_.byId.get(c.src||c.id), sb=o&&sibFor(o, s); if(sb){ tacItem(sb, {...extra, sibOf:c.id, cogK:'sib'}); return true; } }
+    return startCard(c, extra); }
   if(it.type==='game'||it.type==='gthreat'){ startPuzzle(it.item.p,'puzzle',{...extra, gameItem:it.item}); return true; }
   if(base==='tactic'||base==='tacmix'){ const it=await pickTac(base==='tactic'?it0.topic:null, it0.target??tacMu()-150); if(!it) return false; tacItem(it, extra); return true; }
   if(['puzzle','motif','drill'].includes(base)){ const item=await pickItem(base, sub, it.target ?? tacticTarget()); if(!item) return false; startPuzzle(item,'puzzle',extra); return true; }
@@ -2674,7 +2686,7 @@ function trainAct(a){
   if(a==='train-sess-end') return endSession();
   if(a.startsWith('train-sess:')) return startSession(a.slice(11));
 }
-window.__trainState=()=>T&&T.p?{fen:T.p.fen,moves:T.p.moves,idx:T.idx,state:T.state,flipped,task:T.task||null,lesson:T.lesson?.id||null,answer:T.q?.answer||T.answer||null,threat:T.p.threat||null,smart:T.smart||null,stage:T.stage||null,askConf:!!T.askConf,sess:T.sessItem?.type||null,exam:!!T.exam,cands:T.cands||null,entered:T.entered||null,q:T.q||null,pair:T.pair||null,steps:T.steps||null,verdict:T.verdict||null}:null; // lettura per i test
+window.__trainState=()=>T&&T.p?{fen:T.p.fen,moves:T.p.moves,idx:T.idx,state:T.state,flipped,task:T.task||null,lesson:T.lesson?.id||null,answer:T.q?.answer||T.answer||null,threat:T.p.threat||null,smart:T.smart||null,stage:T.stage||null,askConf:!!T.askConf,sess:T.sessItem?.type||null,exam:!!T.exam,cands:T.cands||null,entered:T.entered||null,q:T.q||null,pair:T.pair||null,steps:T.steps||null,verdict:T.verdict||null, cogK:T.cogK||T.sessItem?.k||null, sibOf:T.sibOf||null, topics:T.p.topics||null, pid:T.p.id||null}:null; // lettura per i test
 let drillN=0;
 async function nextDrill(){
   const list=await loadDrills(); if(!list.length){ T={mode:'puzzle',empty:true}; return enterTrain('puzzle'); }
@@ -2761,7 +2773,8 @@ function trainCoach(){
     const P_=T.parts, mk=v=>v>=1?'✓':v>0?'≈':'✗', bad=T.steps.find(x=>!x.ok);
     return bubble(`${icon(T.score>=0.85?'brilliant':T.score>=0.67?'best':T.score>=0.4?'good':'mistake',24)}<span class="t">Processo: ${Math.round(T.score*100)}%</span>`,
       cdesc(`<b>${mk(P_.cand)} Candidate:</b> ${T.cs.bestFound?'avevi considerato la mossa migliore':T.cs.found?`ne avevi ${T.cs.found} delle 3 migliori`:'le migliori ti erano sfuggite'}. Stockfish: ${T.top.map(san).join(', ')}.`)
-      +cdesc(`<b>${mk(P_.line)} Variante:</b> ${bad?`${bad.own?'la tua mossa':'la risposta prevista'} ${fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.u))} non va (meglio ${bad.best?fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.best)):'altro'})`:'corretta'}. Linea forzata: ${fig(lineNum(T.p.fen,T.p.moves))}.`)
+      +cdesc(`<b>${mk(P_.line)} Variante:</b> ${bad?`${bad.own?'la tua mossa':'la risposta prevista'} ${fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.u))} non va (meglio ${bad.best?fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.best)):'altro'})`:'corretta'}. Variante di riferimento (Stockfish): ${fig(lineNum(T.p.fen,T.p.moves))}.`)
+      +(T.cparts?cdesc(`<b>Parti del calcolo:</b> prima mossa ${T.cparts.first?'giusta':'sbagliata'} · ${T.cparts.def==null?'nessuna risposta avversaria inserita':`risposte dell’avversario giuste ${Math.round(T.cparts.def*100)}%`} · ${T.cparts.plies} ${T.cparts.plies===1?'semimossa':'semimosse'} senza errori su ${T.p.moves.length} della variante di riferimento.`):'')
       +(P_.threat!=null?cdesc(`<b>${mk(P_.threat)} Minaccia:</b> ${T.threatReal?`l’avversario minacciava ${fig(T.threatReal.san)}${T.threatReal.mate?' (matto)':''}`:'nessuna minaccia concreta'}; tu hai indicato ${T.threatGuess?fig(uciToSan(flipFen(T.p.fen),T.threatGuess)):'nessuna minaccia'}.`):'')
       +cdesc(`<b>${mk(P_.eval)} Valutazione:</b> hai detto “${EVAL_BUCKETS[T.given].toLowerCase()}”, Stockfish ${fmtEval(T.endEv)} (${EVAL_BUCKETS[evalBucket(T.endEv)].toLowerCase()}).`)
       +cdesc('Conta il processo, non solo la mossa: candidate complete, calcolo fino a una posizione chiara, giudizio corretto.'),
@@ -3120,13 +3133,15 @@ async function intenseNext(){
   if(INT.streak){ const topics=Object.keys(P_.by).filter(t=>P_.by[t].length>=3), tp=intPickTopic([], topics, INT.last); INT.last=tp;
     const it=await pickTac(tp, INT.t); if(!it) return toast('Nessun esercizio disponibile'); return tacItem(it, {intense:true, noHints:true, intWhy:'streak', intItem:it, intTries:0}); }
   const r=intTakeRetry(INT.retry, INT.n); INT.retry=r.queue;
-  if(r.item) return tacItem(r.item.it, {intense:true, noHints:true, intWhy:'retry', intItem:r.item.it, intTries:r.item.tries});
+  if(r.item){ if(r.item.tries>=2){ const sb=sibFor(r.item.it, s); if(sb) return tacItem(sb, {intense:true, noHints:true, intWhy:'sib', intItem:sb, intTries:2, cogK:'sib'}); }
+    return tacItem(r.item.it, {intense:true, noHints:true, intWhy:'retry', intItem:r.item.it, intTries:r.item.tries}); }
   if(INT.n%6===5){ const due=Object.values(s.cards||{}).filter(c=>c.id.startsWith('A')&&c.reps>0&&c.due<=now).sort((a,b)=>a.due-b.due)[0], it=due&&P_.byId.get(due.id);
+    if(it&&reviewVariant(due)==='sibling'){ const sb=sibFor(it, s); if(sb) return tacItem(sb, {intense:true, noHints:true, intWhy:'review', intItem:sb, intTries:0, sibOf:due.id, cogK:'sib'}); }
     if(it) return tacItem(it, {intense:true, noHints:true, intWhy:'review', intItem:it, intTries:0}); }
-  const topics=Object.keys(P_.by).filter(t=>P_.by[t].length>=3), wk=weakTopics(s.tstat||{}, topics).map(x=>x.t);
+  const topics=Object.keys(P_.by).filter(t=>P_.by[t].length>=3), wdA=wdTraining(s), wk=[...wdA, ...weakTopics(s.tstat||{}, topics).map(x=>x.t).filter(t=>!wdA.includes(t))];
   const tp=intPickTopic(wk, topics, INT.last); INT.last=tp;
   const it=await pickTac(tp, INT.t); if(!it) return toast('Nessun esercizio disponibile');
-  tacItem(it, {intense:true, noHints:true, intWhy:'new', intItem:it, intTries:0});
+  tacItem(it, {intense:true, noHints:true, intWhy:'new', intItem:it, intTries:0, cogK:wdA.includes(tp)?'wd':undefined});
 }
 function intRecord(ok){
   if(!INT||T.intDone) return; T.intDone=true;
@@ -3158,7 +3173,7 @@ function intStrip(){ const acc=INT.n?Math.round(INT.ok/INT.n*100):null, s=tstats
   if(INT.streak) return `<div class="intstrip"><span>Sopravvivenza</span><span>serie <b>${INT.run}</b></span><span>record <b>${s.streakBest||0}</b></span><span>diff <b>${INT.t}</b></span><span class="ig"></span><button type="button" data-act="int-end">Fine</button></div>`+(INT.over?'<div class="intnote">Errore: la serie è finita. Guarda la soluzione, poi Avanti.</div>':'');
   return `<div class="intstrip"><span><b>${INT.n}</b> fatti</span><span><b>${acc==null?'–':acc+'%'}</b></span><span>serie <b>${INT.run}</b>${comboMult(INT.run)>1?`<i class="cx">x${comboMult(INT.run)}</i>`:''}</span><span>diff <b>${INT.t}</b></span><span class="ig" title="oggi ${td.n}/${g}"><i style="width:${Math.min(100,Math.round(td.n/g*100))}%"></i></span><button type="button" data-act="int-end">Fine</button></div>`
     +(tired(INT.hist||[])?'<div class="intnote rest">Stai calando: 5 minuti di pausa rendono più di altri puzzle. Tocca Fine, alzati, poi riprendi.</div>':'')
-    +(T.intWhy==='retry'?'<div class="intnote">L’hai sbagliato poco fa: ora trovalo.</div>':T.intWhy==='review'?'<div class="intnote">Ripasso: l’avevi sbagliato nei giorni scorsi.</div>':''); }
+    +(T.intWhy==='retry'?'<div class="intnote">L’hai sbagliato poco fa: ora trovalo.</div>':T.intWhy==='sib'||T.sibOf?'<div class="intnote">Stesso tema di un tuo errore, posizione nuova: hai capito il principio?</div>':T.intWhy==='review'?'<div class="intnote">Ripasso: l’avevi sbagliato nei giorni scorsi.</div>':T.cogK==='wd'?`<div class="intnote">Debolezza in allenamento: ${esc((TACTIC_NAMES[(T.p.topics||[]).find(t=>wdTraining(tstats()).includes(t))]||'').toLowerCase())}</div>`:''); }
 function intCard(s){ const td=intToday(s), g=s.intGoal||100, I=INT;
   const sum=PG.intDone, sd=PG.streakDone;
   return `<section class="intcard">
@@ -3174,7 +3189,7 @@ async function startTacTopic(topic){ const it=await pickTac(topic, tacMu()-150);
 async function startTacSession(min){
   flushPending(); stopTrain(); const P_=await tacticPool(), s=tstats(), now=Date.now();
   const due=Object.values(s.cards||{}).filter(c=>c.reps>0&&c.due<=now&&!c.id.startsWith('R:')).sort((a,b)=>retrievability(a,now)-retrievability(b,now));
-  const plan=tacticPlan({minutes:min, due:due.length, topics:Object.keys(P_.by).filter(t=>P_.by[t].length>=3), tstat:s.tstat||{}, mu:tacMu()});
+  const plan=mergeWd(tacticPlan({minutes:min, due:due.length, topics:Object.keys(P_.by).filter(t=>P_.by[t].length>=3), tstat:s.tstat||{}, mu:tacMu()}), s, now, min);
   let k=0; for(const it of plan) if(it.type==='review'){ it.cardId=due[k++]?.id; it.min=1.2; } else it.min=it.type==='line'?3:1.4;
   SESS={plan, i:0, results:[], len:min>=25?'media':'breve', at:now, before:JSON.parse(JSON.stringify(s.model||{})), tac:true};
   nextSessionItem();
@@ -3206,7 +3221,7 @@ function theoryCard(t, first){ const th=TACTIC_THEORY[t]; if(!th) return ''; ret
 function starsHTML(n){ return `<span class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</span>`; }
 function xpChip(){ return T?.xpGain&&!T.usedHelp?`<span class="xpchip">+${T.xpGain} punti</span>`:''; }
 function tacticsHTML(){
-  const s=tstats(), now=Date.now(), e=estimate(s.model?.tactics, now), st=s.model?.tactics;
+  cogRefresh(); const s=tstats(), now=Date.now(), e=estimate(s.model?.tactics, now), st=s.model?.tactics;
   const tl=(s.mlog||[]).filter(x=>x.t>=now-7*864e5), acc7=tl.length?Math.round(tl.filter(x=>x.ok).length/tl.length*100):null;
   const P_=TPOOL; if(!P_){ tacticPool().then(()=>{ if(view==='tactics') renderPanel(); }); return '<div class="pg"><div class="pg-h"><h1>Tattica</h1><p>Carico gli esercizi…</p></div></div>'; }
   const topics=Object.keys(P_.by).filter(t=>P_.by[t].length>=3), wk=weakTopics(s.tstat||{}, topics);
@@ -3222,6 +3237,7 @@ function tacticsHTML(){
       <div class="act"><button class="btn2" type="button" data-act="wp-go">${w.cur.i?'Continua il ciclo':'Inizia il ciclo '+w.cur.k}</button><button class="btn2 alt" type="button" data-act="wp-reset">Nuovo set</button></div>`;
   return `<div class="pg"><div class="pg-h"><h1>Tattica</h1><p>Molti esercizi alla difficoltà giusta, gli sbagliati che tornano, i temi deboli per primi.</p><small style="color:var(--fg-3)">${P_.all.length} esercizi: puzzle reali giocati su Lichess (database pubblico, licenza CC0) e posizioni controllate con Stockfish 19: in ognuno c’è un colpo vero da trovare, che le altre mosse non valgono.</small></div>
     ${intCard(s)}
+    ${wdCard(s)}
     ${PG.wpDone&&last?`<div class="note2"><b>Ciclo ${last.k} completato:</b> ${last.ok}/${last.n} giusti, ${fmtS(last.avg)} a esercizio.</div>`:''}
     <div class="kpis"><div><b>${st?.n?e.mu:'–'}</b><span>Livello tattico${st?.n?` (±${2*e.rd})`:''}</span><em>stima interna, non un rating ufficiale</em></div><div><b>${acc7==null?'–':acc7+'%'}</b><span>Riuscita 7 giorni</span><em>${tl.length} esercizi</em></div><div><b>${dueN}</b><span>Da ripassare</span><em>sbagliati o a fatica</em></div></div>
     <section class="cardx"><h2>Tattica di oggi</h2><p>Prima i ripassi, poi molti esercizi sui tuoi temi più deboli${wk[0]?` (ora: ${wk.slice(0,3).map(x=>(TACTIC_NAMES[x.t]||x.t).toLowerCase()).join(', ')})`:''}, qualche esercizio sopra il livello e una combinazione da calcolare a scacchiera ferma.</p>
@@ -3246,6 +3262,7 @@ function renderPage(body){
     else if(view==='tactics') body.innerHTML=tacticsHTML();
     else if(view==='maestro') body.innerHTML=maestroHTML();
     else if(view==='rep') body.innerHTML=repHTML();
+    else if(view==='cogn') body.innerHTML=cognHTML();
   }catch(e){ console.error(e); body.innerHTML=`<div class="pg"><div class="warn2">Questa pagina non si è caricata (${esc(String(e.message||e))}). I tuoi dati non sono stati toccati.</div><button class="btn2" type="button" data-nav-go="home">Torna alla Home</button></div>`; }
 }
 function ring(v, max, label){ const f=Math.max(0,Math.min(1,v/max)); return `<div class="ring"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="#3a3835" stroke-width="7"/><circle cx="28" cy="28" r="23" fill="none" stroke="${f>=1?'#a3d160':'#81b64c'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(f*144.5).toFixed(1)} 200" transform="rotate(-90 28 28)"/></svg><b>${label}</b></div>`; }
@@ -3298,12 +3315,129 @@ function gamesHTML(){
     </div>
     <div class="cardx"><h2>Storico</h2>${lib.length?`<div class="list2">${lib.slice(0,30).map((g,k)=>`<button type="button" class="lrow" data-act="games-open:${k}"><span><b>${esc(g.label||'Partita')}</b><small>${g.when?new Date(g.when).toLocaleDateString('it-IT'):''}</small></span><span class="go">›</span></button>`).join('')}</div>`:'<p>Nessuna partita analizzata. Le partite che analizzi compaiono qui.</p>'}</div></div>`;
 }
+/* ===== 3.8: modello individuale delle competenze tattiche (src/train/cogn.js) ===== */
+function cogEligible(){ return !!(T && !T.task && T.mode!=='rush' && !T.exam && !T.lesson && !T.gameItem && T.p?.topics?.length && T.p?.moves?.length); }
+function cognRecord(ok){
+  if(!cogEligible()||T.cogDone) return; T.cogDone=true;
+  const s=tstats(); cogSeed(s); const now=Date.now(), p=T.p, off=p.setup===false?0:1, id=puzzleId(p);
+  const sm=Math.max(1,Math.ceil((p.moves.length-off)/2)), sk=ok?sm:Math.max(0,Math.min(sm,Math.ceil((T.idx-off)/2)));
+  const prevA=[...(s.alog||[])].reverse().find(a=>a.id===id), last=T.sibOf?null:(s.cards?.[id]?.last||prevA?.t||null);
+  const k=T.cogK||T.sessItem?.k||(T.intWhy==='review'||T.sessItem?.type==='review'?'rev':T.intWhy==='retry'?'retry':T.intWhy==='streak'?'streak':T.wp?'wp':'new');
+  const a={t:now, id, tp:(p.topics||[]).filter(t=>PROFILE_TOPICS.includes(t)), d:p.d||p.rating||900, ok, sm, sk, ms:T.t0?Math.round(performance.now()-T.t0):null, ms1:T.ms1??null, k, gap:last?Math.floor((now-last)/864e5):null};
+  if(!a.tp.length) return;
+  const hint=!!T.usedHelp&&!ok;
+  a.ft=failType({ok, hint, shown:!ok&&T.state!=='wrong'&&!T.usedHelp, sk, wrongMs:T.wrongMs??null}); a.sc=attemptScore({ok, sk, hint, tutor:!!T.tutorHint});
+  if(T.sessItem?.wd) a.wd=T.sessItem.wd;
+  s.alog=logAttemptRec(s.alog, a); s.tp=themeUpdate(s.tp, a); s.tph=themeSnapshot(s.tph, s.tp, now);
+  cogAfter(s, now); saveStats(s);
+}
+function cogAfter(s, now){
+  const tr=transferNow(s), r=wdStep(s.wd, s.tp, s.alog, now, tr.miss); s.wd=r.wd;
+  for(const [t,e] of r.events){ const nm=TACTIC_NAMES[t]||t; const msg={confermata:`Debolezza confermata: ${nm.toLowerCase()}. Entra nelle tue sessioni.`, 'test superato':`${nm}: test di controllo superato. Verifica fra una settimana.`, 'test non superato':`${nm}: test non superato, si continua ad allenarlo.`, superata:`${nm}: debolezza superata, verificata a distanza.`, ricaduta:`${nm}: è tornata debole, riprende l’allenamento.`}[e]; if(msg) notify(msg,'fire'); }
+  if(!s.cogAt||now-s.cogAt>3600e3){ s.cogAt=now; s.cogHist=cogSnapshot(s.cogHist, cogValues(s, now, tr), now); }
+}
+function cogValues(s, now, tr){ const tis=tisScore(s.tp,now), ca=calcAccuracy(s.alog), pr=patternRecognition(s.alog), dc=deepCalc(s.calcLog), rt=retention(s.alog);
+  return {tis:tis?.v, calc:ca?.v, pr:pr?.v, deep:dc?.v, ret:rt.ret?.v, prin:rt.prin?.v, tr:tr.enough?tr.hit:null}; }
+/** Riesamina le debolezze senza un nuovo tentativo (all'apertura di Tattica o del Profilo, dopo nuove partite analizzate). */
+function cogRefresh(){ try{ const s=tstats(), before=JSON.stringify(s.wd||{}); if(cogSeed(s)) saveStats(s); if(!s.tp) return; cogAfter(s, Date.now()); if(JSON.stringify(s.wd||{})!==before) saveStats(s); }catch(e){ console.warn(e); } }
+/** Chi aggiorna dalla 3.7 ha i contatori per tema ma non il profilo: stima iniziale con incertezza alta. */
+function cogSeed(s){ if(s.tp||!s.tstat) return false; s.tp=seedThemes(s.tstat, Math.round(s.model?.tactics?.mu??1000), Date.now()); return true; }
+function wdTraining(s){ return Object.entries(s.wd||{}).filter(([,w])=>w.state==='allenamento').map(([t])=>t); }
+function sibFor(it, s){ const P_=TPOOL; if(!P_) return null; const sb=pickSibling(P_.all, it.topics, it.d, new Set([...(s.seen||[]), ...Object.keys(s.cards||{})]));
+  if(sb){ const s2=tstats(); s2.seen=[...(s2.seen||[]), sb.id].slice(-5000); saveStats(s2); } return sb; }
+/** Debolezze nella sessione: le voci mirate prendono il posto di parte degli esercizi sui temi deboli; test e verifiche vanno subito dopo i ripassi. */
+function mergeWd(plan, s, now, min){
+  const wdi=wdItems(s.wd, s.tp, now, Math.max(2, Math.round(plan.length*0.4))); if(!wdi.length) return plan;
+  const fixed=wdi.filter(x=>x.fixed).slice(0, Math.max(4, Math.round(min/3))), train=wdi.filter(x=>!x.fixed), out=plan.slice();
+  for(const x of train){ let j=out.findIndex(y=>y.type==='tactic'&&!y.wd); if(j<0) j=out.findIndex(y=>y.type==='tacmix'&&!y.wd); if(j<0) break; out[j]={...x, min:1.4}; }
+  const r=out.filter(y=>y.type==='review').length; out.splice(r, 0, ...fixed.map(x=>({...x, min:1.4})));
+  return out; }
+async function startWdSession(){
+  flushPending(); stopTrain(); await tacticPool(); const s=tstats(), now=Date.now();
+  const wdi=wdItems(s.wd, s.tp, now, 10); if(!wdi.length) return toast('Nessuna debolezza da allenare ora');
+  const plan=[...wdi.filter(x=>x.fixed), ...wdi.filter(x=>!x.fixed)].slice(0, 14).map(x=>({...x, min:1.4}));
+  SESS={plan, i:0, results:[], len:'breve', at:now, before:JSON.parse(JSON.stringify(s.model||{})), tac:true};
+  nextSessionItem(); }
+/* Occasioni tattiche nelle partite analizzate: solo le partite in cui un colore si chiama “Tu”. */
+let GO_CACHE={key:null,val:[]};
+function gameOpps(){
+  const lib=store.get('games')||[], key=lib.map(g=>g.when+':'+(g.label||'')+':'+(g.an?.length||0)).join('|');
+  if(GO_CACHE.key===key) return GO_CACHE.val;
+  const out=[];
+  for(const g of lib){ let rv; try{ rv=buildReview(g.pgn,g.an,{label:''},g.pm); }catch{ continue; }
+    const h=rv.headers, me=h.White==='Tu'?'w':h.Black==='Tu'?'b':null; if(!me) continue;
+    for(const m of rv.moves){ if(m.color!==me) continue; const ls=rv.an[m.i-1]||[]; if(ls.length<2||!ls[0]?.pv?.length) continue;
+      const hh=rv.hist[m.i-1]; if(!hh) continue; const played=hh.from+hh.to+(hh.promotion||''), pl=ls.find(l=>l.pv[0]===played), ra=rv.an[m.i]?.[0], wb=winOf(ls[0].s);
+      const o=opportunity({wBest:wb, wSecond:winOf(ls[1].s), wPlayed:pl?winOf(pl.s):ra?100-winOf(ra.s):null, played, best:ls[0].pv[0], accept:ls.filter(l=>wb-winOf(l.s)<=3).map(l=>l.pv[0])});
+      if(!o) continue; let topics=[]; try{ topics=analyzeLine(rv.fens[m.i-1], ls[0].pv.slice(0,5)).topics.filter(t=>PROFILE_TOPICS.includes(t)); const g1=new Chess(rv.fens[m.i-1]); g1.move(uciObj(ls[0].pv[0])); if(g1.isCheckmate()) topics=['mate1']; }catch{}
+      out.push({found:o.found, topics, when:g.when||0, n:Math.ceil(m.i/2), san:m.san, best:m.bestSan||null, label:`${h.White&&h.White!=='?'?h.White:'Bianco'} – ${h.Black&&h.Black!=='?'?h.Black:'Nero'}`}); } }
+  GO_CACHE={key, val:out}; return out; }
+function transferNow(s){ let o=[]; try{ o=gameOpps(); }catch(e){ console.warn(e); } return transferStats(o, s.tp); }
+const WD_CLS={sospetta:'', confermata:'reg', allenamento:'app', test:'ver', verifica:'ver', superata:'acq', ricaduta:'reg'};
+function wdCard(s){ const now=Date.now(), E=Object.entries(s.wd||{}).filter(([,w])=>w.state!=='superata'||now-(w.doneAt||0)<14*864e5);
+  const act=E.some(([,w])=>w.state==='allenamento'||w.state==='test'||(w.state==='verifica'&&now>=w.verAt));
+  return `<section class="cardx"><h2>Rilevatore delle debolezze <small class="h2s">${E.length?`${E.length} ${E.length===1?'tema':'temi'}`:'nessuna per ora'}</small></h2>
+    ${E.length?`<div class="list2">${E.map(([t,w])=>`<div class="lrow"><span><b>${esc(TACTIC_NAMES[t]||t)} <span class="chip ${WD_CLS[w.state]||''}">${WD_STATES[w.state]}</span></b><small>${esc(wdLine(t,w,s,now))}</small></span></div>`).join('')}</div>`
+      :'<p>Quando un tema resta sotto la tua media in modo statisticamente significativo (non per qualche errore isolato), compare qui, entra nelle sessioni e viene ricontrollato con un test e poi a distanza di una settimana.</p>'}
+    ${act||view!=='cogn'?`<div class="act">${act?'<button class="btn2" type="button" data-act="wd-sess">Sessione mirata</button>':''}${view!=='cogn'?'<button class="btn2 alt" type="button" data-act="cogn-open">Profilo tattico completo ›</button>':''}</div>`:''}</section>`; }
+function wdLine(t,w,s,now){ const tp=s.tp||{}, pr=wdProgress(t,w,tp);
+  if(w.state==='sospetta') return `${w.why||''}. Servono altre prove per confermarla o escluderla.`;
+  if(w.state==='allenamento') return `${w.why?w.why+'. ':''}Esercizi mirati ${Math.min(w.trained||0,WD.train)}/${WD.train}${pr!=null?` · recuperato ${Math.round(pr*100)}% del distacco`:''}${w.rounds?` · ciclo ${w.rounds+1}`:''}.`;
+  if(w.state==='test') return `Test di controllo: ${w.test?.ok||0}/${w.test?.n||0} su ${WD.testN} esercizi mai visti alla difficoltà di partenza (${w.base?.d}). Ne servono ${WD.testPass}.`;
+  if(w.state==='verifica') return now<w.verAt?`Test superato. Verifica a distanza dal ${new Date(w.verAt).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}: ${WD.verN} esercizi nuovi, ne servono ${WD.verPass}.`:`Verifica a distanza: ${w.ver?.ok||0}/${w.ver?.n||0} su ${WD.verN}. Ne servono ${WD.verPass}.`;
+  if(w.state==='superata') return `Superata il ${new Date(w.doneAt).toLocaleDateString('it-IT')}: test e verifica a distanza riusciti.`;
+  return ''; }
+function spark(vals){ const v=vals.filter(x=>x!=null); if(v.length<2) return '<span class="spk0">storico dalla 2ª settimana</span>';
+  const W=120,H=28, lo=Math.min(...v), hi=Math.max(...v), r=(hi-lo)||1, step=W/Math.max(1,vals.length-1);
+  return `<svg viewBox="0 0 ${W} ${H}" class="spk" aria-hidden="true"><polyline fill="none" stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke" points="${vals.map((x,i)=>x==null?null:`${(i*step).toFixed(1)},${(H-3-(x-lo)/r*(H-6)).toFixed(1)}`).filter(Boolean).join(' ')}"/></svg>`; }
+function cognHTML(){
+  cogRefresh(); const s=tstats(), now=Date.now(), tp=s.tp||{}, alog=s.alog||[], tr=transferNow(s);
+  const tis=tisScore(tp,now), ca=calcAccuracy(alog), pr=patternRecognition(alog), dc=deepCalc(s.calcLog), rt=retention(alog), bp=breakPoints(alog);
+  const hist=(s.cogHist||[]).slice(-26), H=k=>hist.map(h=>h[k]??null), pc=v=>v==null?'–':Math.round(v*100)+'%';
+  const wdE=Object.entries(s.wd||{}), wpv=wdE.map(([t,w])=>wdProgress(t,w,tp)).filter(x=>x!=null);
+  const ind=[
+    ['tis', tis?`${tis.v}<small> ±${2*tis.se}</small>`:null, tis?`${tis.themes} temi misurati`:'servono 3 temi con almeno 5 prove', H('tis')],
+    ['calc', ca?pc(ca.v):null, ca?`${ca.n} puzzle con più mosse`:'servono 10 puzzle con più mosse tue', H('calc')],
+    ['pr', pr?pc(pr.v):null, pr?`ultimi ${pr.n} puzzle`:'servono 20 puzzle', H('pr')],
+    ['deep', dc?pc(dc.v):null, dc?`${dc.n} prove del Processo completo`:'servono 3 prove del Processo completo', H('deep')],
+    ['ret', rt.ret?pc(rt.ret.v):null, rt.ret?`${rt.ret.n} ripassi · probabilmente sopra ${pc(rt.ret.low)}`:'servono 5 ripassi dopo almeno 2 giorni', H('ret')],
+    ['prin', rt.prin?pc(rt.prin.v):null, rt.prin?`${rt.prin.n} posizioni nuove dopo un errore`:'servono 5 prove', H('prin')],
+    ['wp', wpv.length?pc(wpv.reduce((a,b)=>a+b,0)/wpv.length):null, wdE.length?`${wdE.filter(([,w])=>w.state==='superata').length} superate su ${wdE.filter(([,w])=>w.state!=='sospetta').length} confermate`:'nessuna debolezza rilevata', null],
+    ['tr', tr.enough?pc(tr.hit):null, tr.n?`${tr.found} trovate su ${tr.n} occasioni${tr.puzzle!=null?` · stessi temi nei puzzle ${pc(tr.puzzle)}`:''}`:'servono partite analizzate con “Tu” come nome del tuo colore', H('tr')]];
+  const memo=rt.ret&&rt.prin?(rt.ret.v-rt.prin.v>=0.2?'<div class="warn2">Ricordi le posizioni già viste molto meglio di quelle nuove con lo stesso tema: stai memorizzando posizioni più che il principio. Nelle sessioni arrivano più posizioni nuove dopo ogni errore.</div>':'<div class="note2">Risolvi le posizioni nuove quasi come quelle già viste: il principio sembra capito, non solo la posizione.</div>'):'';
+  const rows=PROFILE_TOPICS.map(t=>themeRow(t, tp[t], alog, s.tph, now)), meas=rows.filter(r=>r.n>=5).sort((a,b)=>a.mu-b.mu), rest=rows.filter(r=>r.n<5).sort((a,b)=>b.n-a.n);
+  const STC={'acquisita':'acq','da verificare':'ver','in regressione':'reg','in apprendimento':'app'}, x=v=>Math.max(0,Math.min(100,(v-400)/1600*100));
+  const tRow=r=>`<div class="skrow"><div class="top"><b>${esc(TACTIC_NAMES[r.t]||r.t)}</b><span class="chip ${STC[r.status]||''}">${r.lucky?'serie fortunata possibile':r.status}</span></div>
+    ${r.n?`<div class="range"><i style="left:${x(r.lo)}%;width:${Math.max(2,x(r.hi)-x(r.lo))}%"></i><u style="left:${x(r.mu)}%"></u></div>`:''}
+    <small>${r.n?[`Competenza ${r.mu} (tra ${r.lo} e ${r.hi})`, r.accN?`${pc(r.acc)} giuste nelle ultime ${r.accN}`:'', r.ms?`${Math.round(r.ms/1000)} s a soluzione`:'', r.trend!=null?`${r.trend>=0?'+':''}${r.trend} in 30 giorni`:'', r.reach?`difficoltà raggiunta ${r.reach}`:'', r.del?.n?`dopo giorni ${r.del.ok}/${r.del.n}`:'', r.sib?.n?`posizioni nuove ${r.sib.ok}/${r.sib.n}`:'', r.errs.length?`errori: ${r.errs.slice(0,2).map(([k,n])=>`${FAIL_NAMES[k]} ×${n}`).join(', ')}`:'', `${r.n} prove`, tp[r.t]?.seeded&&r.n<=10?'stima iniziale dai vecchi dati':''].filter(Boolean).join(' · '):'Mai provato'}</small></div>`;
+  const by=Object.entries(tr.by||{}).filter(([t])=>t!=='altro').sort((a,b)=>b[1].n-a[1].n);
+  const bpT=Object.entries(bp.types).sort((a,b)=>b[1]-a[1]), bpMax=Math.max(1,...Object.values(bp.at));
+  return `<div class="pg"><div class="pg-h"><span class="kick">Modello individuale</span><h1>Profilo tattico</h1><p>Ogni esercizio aggiorna una stima per ognuno dei 24 temi, con la sua incertezza. Le stime sono sulla scala di difficoltà degli esercizi: non sono un Elo FIDE. Sotto la soglia minima di dati un indicatore non viene calcolato.</p></div>
+    <div class="cgi">${ind.map(([k,v,sub,h])=>`<div><span>${esc(INDICATORS[k].n)}</span><b>${v??'–'}</b><em>${esc(sub)}</em>${h?spark(h):''}<details><summary>Definizione</summary><small>${esc(INDICATORS[k].def)}</small></details></div>`).join('')}</div>
+    ${memo}
+    ${wdCard(s)}
+    <section class="cardx"><h2>Dove si interrompe il calcolo <small class="h2s">ultimi ${Math.min(200,alog.length)} puzzle</small></h2>
+      ${bp.n?`<div class="bpb">${[1,2,3,4].map(k=>`<div><i style="height:${Math.round((bp.at[k]||0)/bpMax*100)}%"></i><b>${bp.at[k]||0}</b><small>${k===4?'4ª mossa e oltre':k+'ª mossa'}</small></div>`).join('')}</div>
+      <p>Errori per mossa tua: alla prima mossa il colpo non è stato visto; più avanti la variante si è interrotta.${bpT.length?` Tipi: ${bpT.map(([k,n])=>`<b>${FAIL_NAMES[k]}</b> ×${n}`).join(', ')}.`:''}</p>`:'<p>Ancora nessun errore registrato nei puzzle.</p>'}</section>
+    <section class="cardx"><h2>Trasferimento alle partite</h2>
+      ${tr.n?`<p>Nelle tue partite analizzate ci sono state <b>${tr.n}</b> occasioni tattiche (una sola mossa cambiava la partita): ne hai trovate <b>${tr.found}</b>${tr.enough?` (${pc(tr.hit)}, probabilmente almeno ${pc(tr.low)})`:''}.${tr.ratio!=null?` Nei puzzle degli stessi temi risolvi il ${pc(tr.puzzle)}: in partita rendi il ${Math.round(tr.ratio*100)}% di quanto rendi nei puzzle.`:''}${tr.enough?'':' Servono almeno 5 occasioni per un valore affidabile.'}</p>
+        ${by.length?`<div class="list2">${by.slice(0,8).map(([t,v])=>`<div class="lrow"><span><b>${esc(TACTIC_NAMES[t]||t)}</b><small>trovate ${v.found} su ${v.n} in partita${tp[t]?.recent?.length?` · nei puzzle ${pc(tp[t].recent.filter(z=>z>=0.75).length/tp[t].recent.length)}`:''}</small></span></div>`).join('')}</div>`:''}
+        <p class="muted">I temi con almeno 3 occasioni e metà mancate diventano debolezze sospette, anche se nei puzzle vanno bene.</p>`
+      :'<p>Importa e analizza le tue partite (con “Tu” come nome del tuo colore): ogni posizione in cui una sola mossa vinceva diventa un’occasione, trovata o mancata, e la confronto con i tuoi puzzle sugli stessi temi.</p>'}</section>
+    <section class="cardx"><h2>I 24 temi <small class="h2s">dal più debole</small></h2><div class="sklist">${meas.map(tRow).join('')}</div>
+      ${rest.length?`<details class="more"><summary>Ancora da misurare (meno di 5 prove): ${rest.length}</summary><div class="sklist">${rest.map(tRow).join('')}</div></details>`:''}
+      <details class="more"><summary>Come i 20 temi richiesti corrispondono ai 24 temi del profilo</summary><small>${REQUESTED_THEMES.map(([n,ts])=>`<b>${esc(n)}</b>: ${ts.map(t=>esc(TACTIC_NAMES[t]||t)).join(' + ')}`).join(' · ')}. Adescamento e attrazione, deviazione e deviazione dei pezzi sono sinonimi: usano gli stessi esercizi.</small></details></section>
+    <section class="cardx"><h2>Su cosa si basa</h2>
+      <p><b>Principi con buone evidenze</b> (psicologia dell’apprendimento, studi in generale non sugli scacchi): ripetizione dilazionata, recupero attivo (risolvere invece di rileggere), feedback immediato, pratica intercalata, difficoltà progressiva, pratica deliberata. Negli scacchi lo studio individuale serio è associato al livello di gioco, ma sono studi di correlazione.</p>
+      <p><b>Scelte di progetto, non misurate</b>: le soglie (10 secondi per il riconoscimento, 20 punti di probabilità per un’occasione, 80 punti e z ≥ 2,33 per una debolezza, 7/10 e 5/6 per test e verifica), i temi collegati, gli intervalli di ripasso ispirati a FSRS.</p>
+      <p><b>Sperimentale</b>: indice di trasferimento, confronto fra posizione ricordata e principio capito, percorso delle debolezze. I test dell’app verificano che i calcoli siano corretti e coerenti (anche con allievi simulati), non che facciano migliorare più di altri metodi: nessun algoritmo di questa app è validato scientificamente.</p></section>
+    <button class="btn-ghost" type="button" data-nav-go="progress" style="align-self:flex-start">‹ Progressi</button></div>`; }
 function progressPageHTML(){
   const s=tstats(), now=Date.now(), belt=BELTS[beltIndex(s)];
   const r=weeklyReport(s, now, gameMotifLog(), beltTargets(belt.id));
   const d=(a,b,f=x=>x)=>b==null||a==null?'':` <em>${a>=b?'▲':'▼'} ${f(Math.abs(a-b))} rispetto alla settimana scorsa</em>`;
   const pctx=v=>v==null?'–':Math.round(v*100)+'%';
-  return `<div class="pg"><div class="pg-h"><span class="kick">Settimana dal ${new Date(r.weekStart).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}</span><h1>Rapporto settimanale</h1><p>Numeri presi dai tuoi esercizi e dalle tue partite. I livelli sono stime interne con incertezza, distinte da qualsiasi rating ufficiale.</p></div>
+  return `<div class="pg"><div class="pg-h"><span class="kick">Settimana dal ${new Date(r.weekStart).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}</span><h1>Rapporto settimanale</h1><button type="button" class="btn2 alt cglink" data-act="cogn-open">Profilo tattico: competenze, debolezze, trasferimento ›</button><p>Numeri presi dai tuoi esercizi e dalle tue partite. I livelli sono stime interne con incertezza, distinte da qualsiasi rating ufficiale.</p></div>
     <div class="kpis"><div><b>${r.minutes>=60?(r.minutes/60).toFixed(1).replace('.',',')+' h':r.minutes+' min'}</b><span>Allenamento</span>${d(r.minutes,r.minutesPrev,x=>x+' min')}</div><div><b>${r.exercises}</b><span>Esercizi</span>${d(r.exercises,r.exercisesPrev)}</div><div><b>${pctx(r.success)}</b><span>Riuscita sui motivi${r.attempts?` (${r.attempts})`:''}</span>${r.success!=null&&r.successPrev!=null?d(Math.round(r.success*100),Math.round(r.successPrev*100),x=>x+' punti'):''}</div></div>
     ${leagueHTML(s)}
     ${calendarHTML(s)}
@@ -3429,6 +3563,8 @@ function progressHTML(s){
     <div class="backup"><div class="hint">I dati restano su questo dispositivo. Copia il backup e incollalo in un posto sicuro; per ripristinarlo incollalo qui e tocca Ripristina.</div>
       <textarea id="bk-in" placeholder="Incolla qui un backup per ripristinarlo"></textarea>
       <div class="toolrow"><button class="btn-ghost" type="button" data-act="train-backup-copy">Copia backup</button><button class="btn-ghost" type="button" data-act="train-backup-restore">Ripristina</button></div></div>
+    <div class="q5">Licenze</div>
+    <div class="hint">Scacchi SF19 è software libero (GNU GPL v3), senza alcuna garanzia. Motore: Stockfish 19 (GPL v3) tramite stockfish.js; non è l’app ufficiale di Stockfish. chess.js (BSD), puzzle Lichess (CC0), pezzi di Colin M.L. Burnett. Nessun dato personale raccolto. Codice sorgente e privacy: <a href="https://github.com/cripizz080-arch/scacchi-sf19" target="_blank" rel="noopener">github.com/cripizz080-arch/scacchi-sf19</a>.</div>
     <button class="btn-ghost" type="button" data-act="train-hub" style="align-self:flex-start">‹ Tutti gli allenamenti</button></div>`;
 }
 function backupCopy(){
@@ -3695,6 +3831,8 @@ function act(a){
   if(a.startsWith('prog-len:')){ const s=tstats(); s.progLen=+a.slice(9); saveStats(s); return renderPanel(); }
   if(a.startsWith('int-goal:')){ const s=tstats(); s.intGoal=+a.slice(9); saveStats(s); return renderPanel(); }
   if(a.startsWith('tac-sess:')) return startTacSession(+a.slice(9));
+  if(a==='cogn-open') return navTo('cogn');
+  if(a==='wd-sess') return startWdSession();
   if(a.startsWith('tac-topic:')) return startTacTopic(a.slice(10));
   if(a.startsWith('wp-new:')) return startWP(+a.slice(7));
   if(a==='wp-go'){ PG={...PG, wpDone:false}; return wpNext(); }

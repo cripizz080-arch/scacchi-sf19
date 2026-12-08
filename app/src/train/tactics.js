@@ -9,6 +9,7 @@ export const TACTIC_NAMES = {
   discovered: 'Attacco di scoperta', 'disc-check': 'Scacco di scoperta', 'double-check': 'Scacco doppio', deflection: 'Deviazione',
   removal: 'Eliminazione del difensore', attraction: 'Attrazione', demolition: 'Demolizione dell’arrocco', interference: 'Interferenza',
   sacrifice: 'Sacrificio', combination: 'Combinazione',
+  overload: 'Sovraccarico', intermezzo: 'Mossa intermedia', clearance: 'Sgombero', xray: 'Attacco ai raggi X',
 };
 
 /** Aggiorna le statistiche di un tema: prove, giuste al primo colpo, tempo medio delle giuste. */
@@ -32,7 +33,7 @@ export function weakness(st) {
 
 /** Ordine didattico: dai fondamentali ai motivi avanzati (decide fra i temi non ancora misurati). */
 export const BASIC_ORDER = ['mate1', 'hanging', 'defend', 'fork', 'double', 'pin-abs', 'pin-rel', 'backrank', 'skewer', 'discovered', 'mate-n',
-  'removal', 'deflection', 'disc-check', 'double-check', 'sacrifice', 'combination', 'attraction', 'demolition', 'interference'];
+  'removal', 'deflection', 'disc-check', 'double-check', 'sacrifice', 'combination', 'attraction', 'demolition', 'interference', 'overload', 'xray', 'clearance', 'intermezzo'];
 const rank = t => { const i = BASIC_ORDER.indexOf(t); return i < 0 ? BASIC_ORDER.length : i; };
 /** Temi ordinati dal più debole; i temi mai provati seguono l'ordine didattico (prima i fondamentali). */
 export function weakTopics(tstat, available) {
@@ -109,6 +110,10 @@ export const TACTIC_THEORY = {
   attraction: ['Sacrifichi per attirare il re (o la donna) su una casa fatale.', 'Segnale: dopo la presa, uno scacco o una forchetta.'],
   demolition: ['Sacrifichi un pezzo sui pedoni dell’arrocco per esporre il re.', 'Segnale: più tuoi pezzi vicino al re che suoi difensori.'],
   interference: ['Ti metti in mezzo alla linea con cui un pezzo avversario difende.', 'Segnale: una difesa a distanza lungo una linea.'],
+  overload: ['Un pezzo difende due cose: costringilo a occuparsi di una e prendi l’altra.', 'Segnale: lo stesso difensore protegge due pezzi o due case.'],
+  intermezzo: ['Prima di riprendere o rispondere, una mossa più forte: scacco o minaccia che cambia i conti.', 'Segnale: la mossa “ovvia” non è l’unica possibile.'],
+  clearance: ['Liberi una casa o una linea, spesso con tempo, per un tuo pezzo più forte.', 'Segnale: un tuo pezzo ostruisce la strada di un altro.'],
+  xray: ['Un pezzo agisce attraverso un altro lungo la stessa linea: dopo il cambio la linea si apre.', 'Segnale: due pezzi lunghi allineati dietro a un bersaglio.'],
   sacrifice: ['Cedi materiale per ottenere di più in poche mosse.', 'Segnale: calcola la difesa migliore prima di sacrificare.'],
   combination: ['Più colpi in sequenza forzata.', 'Segnale: scacchi e catture che si concatenano.'],
 };

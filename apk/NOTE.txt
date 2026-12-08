@@ -1,4 +1,4 @@
-3.7.1: fuoco quotidiano con scudi, missioni del giorno, forziere, combo, 22 trofei, lega contro te stesso, scacchiere da sbloccare, freno alla stanchezza. Compatibile con Android 15 e 16.
+3.8.0: profilo tattico personale su 24 temi con stima e incertezza; 4 temi nuovi (sovraccarico, mossa intermedia, sgombero, raggi X: 1.839 puzzle verificati con Stockfish 19); rilevatore delle debolezze con test e verifica a distanza; ripassi con posizioni nuove dello stesso tema; calcolo profondo valutato per parti; trasferimento dai puzzle alle partite; 8 indicatori con definizione.
 
 Quale scaricare:
 - ScacchiSF19-completa.apk (78 MB): Stockfish 19 con la rete neurale grande.
