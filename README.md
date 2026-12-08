@@ -2,7 +2,7 @@
 
 Allenamento intensivo di scacchi per Android, con Stockfish 19 sul telefono. Gratis, senza pubblicità, senza account, nessun dato raccolto.
 
-**[⬇ Scarica l’ultima versione](https://github.com/cripizz080-arch/scacchi-sf19/releases/latest)** · [Sito](https://cripizz080-arch.github.io/scacchi-sf19/)
+**[⬇ Scarica l’ultima versione](https://github.com/cripizz080-arch/scacchi-sf19/releases/latest)** · [Sito](https://raw.githack.com/cripizz080-arch/scacchi-sf19/gh-pages/index.html)
 
 - **Completa** (`ScacchiSF19-completa.apk`, 78 MB): Stockfish 19 con la rete neurale grande.
 - **Leggera** (`ScacchiSF19-leggera.apk`, 2 MB): Stockfish 19 Lite.
@@ -32,4 +32,4 @@ Struttura: `app/` l’app (HTML + moduli JS + dati), `android/` il guscio Androi
 Compilare l’APK: `android/build_apk.sh full` (servono Java, aapt2, dx/d8, zipalign, apksigner e una propria chiave).
 
 ## Privacy
-Nessun dato raccolto: tutto resta sul telefono. [Informativa completa](https://cripizz080-arch.github.io/scacchi-sf19/#privacy).
+Nessun dato raccolto: tutto resta sul telefono. [Informativa completa](https://raw.githack.com/cripizz080-arch/scacchi-sf19/gh-pages/index.html#privacy).
