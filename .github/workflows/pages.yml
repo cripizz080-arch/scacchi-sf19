@@ -1,0 +1,24 @@
+name: Attiva sito
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attiva GitHub Pages dal ramo gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          echo "--- stato attuale"; gh api "repos/$R/pages" || true
+          echo "--- attivazione"; gh api -X POST "repos/$R/pages" -f 'source[branch]=gh-pages' -f 'source[path]=/' || true
+          echo "--- build"; gh api -X POST "repos/$R/pages/builds" || true
+          sleep 60
+          echo "--- stato finale"; gh api "repos/$R/pages" || true
+          echo "--- prova sito"; curl -s -o /dev/null -w '%{http_code}\n' "https://${R%%/*}.github.io/${R#*/}/" || true
