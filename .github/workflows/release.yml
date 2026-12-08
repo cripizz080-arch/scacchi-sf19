@@ -1,0 +1,18 @@
+# Crea la release con gli APK della cartella apk/ quando si pubblica un tag v*
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" apk/ScacchiSF19-completa.apk apk/ScacchiSF19-leggera.apk \
+            --title "Scacchi SF19 ${GITHUB_REF_NAME#v}" --notes-file apk/NOTE.txt

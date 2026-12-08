@@ -1,0 +1,6 @@
+3.7.1: fuoco quotidiano con scudi, missioni del giorno, forziere, combo, 22 trofei, lega contro te stesso, scacchiere da sbloccare, freno alla stanchezza. Compatibile con Android 15 e 16.
+
+Quale scaricare:
+- ScacchiSF19-completa.apk (78 MB): Stockfish 19 con la rete neurale grande.
+- ScacchiSF19-leggera.apk (2 MB): Stockfish 19 Lite.
+Si installa sopra la versione precedente e tiene i progressi.
