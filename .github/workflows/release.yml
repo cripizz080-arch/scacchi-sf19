@@ -12,21 +12,25 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Il repository usa oggetti SHA-256: actions/checkout non li gestisce, quindi si clona con git
+      - name: Scarica il repository
+        run: git clone --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" src
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
+        working-directory: src
         run: |
           V="v$(cat apk/VERSION)"
           if gh release view "$V" >/dev/null 2>&1; then
             echo "La release $V esiste già"
           else
             gh release create "$V" apk/ScacchiSF19-completa.apk apk/ScacchiSF19-leggera.apk \
-              --target "$GITHUB_SHA" --title "Scacchi SF19 ${V#v}" --notes-file apk/NOTE.txt --latest
+              --target main --title "Scacchi SF19 ${V#v}" --notes-file apk/NOTE.txt --latest
           fi
       - name: Sito nel ramo gh-pages
+        working-directory: src/docs
         run: |
-          cd docs && touch .nojekyll
-          git init -q -b gh-pages && git add -A
+          rm -rf .git && touch .nojekyll
+          git init -q --object-format=sha256 -b gh-pages && git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Sito"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
