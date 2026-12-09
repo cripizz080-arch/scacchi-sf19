@@ -10,11 +10,12 @@ Allenamento intensivo di scacchi per Android, con Stockfish 19 sul telefono. Gra
 ## Cosa fa
 - Puzzle continui su 24 temi tattici (oltre 9.400 posizioni verificate), con la difficoltà che si adatta per farti risolvere circa l’85%.
 - Profilo tattico personale: stima con incertezza per ogni tema, debolezze rilevate solo quando sono statisticamente significative, poi allenate, ricontrollate con un test e verificate a distanza di una settimana; confronto fra puzzle e partite.
+- Sessione di oggi: un solo pulsante, scegli i minuti (10–60). L’allenatore mette insieme ripassi, le tue 5 debolezze (temi, abitudini di errore, competenze), la difesa dell’avversario, la mossa evidente che non funziona e il calcolo profondo. Si riprende dopo la chiusura.
 - Gli errori tornano dopo pochi puzzle e nei giorni seguenti.
 - Sfida a tempo, Sopravvivenza, metodo Woodpecker.
 - Programma fisso da 30 o 60 minuti al giorno.
 - Il mio maestro: importa le tue partite in PGN, ogni errore spiegato e trasformato in esercizio.
-- Fuoco quotidiano, missioni, forziere, trofei, lega contro te stesso, con un freno quando cali per stanchezza.
+- Missioni costruite sulle tue debolezze, obiettivi settimanali che si adattano, traguardi di competenza, lega contro te stesso (senza retrocessione), pause suggerite e un freno quando cali per stanchezza. Niente premi a sorpresa né serie da salvare.
 
 ## Installare
 1. Scarica l’APK dal link sopra con il telefono.

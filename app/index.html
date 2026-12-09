@@ -456,6 +456,17 @@ button,a,.lrow,.tile{touch-action:manipulation}
 @keyframes firep{50%{opacity:.6}}
 .wkline{display:flex;justify-content:space-between;gap:8px;width:100%;margin:10px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#2b2926;color:#c3c2c1;font:600 13px var(--font,inherit);cursor:pointer;text-align:left}.wkline b{color:#fff}
 .boost{margin-top:6px;font-size:12px;font-weight:800;color:#f6c244}
+.toast{width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.3}
+button.qrow{width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;padding:4px 0;cursor:pointer}.qrow small.muted,.wkg small.muted{color:var(--fg-3);font-weight:500}
+.predmsg{margin:0 0 6px;padding:6px 8px;border-radius:6px;background:rgba(129,182,76,.12);font-size:13px;line-height:1.35}
+.lvb{display:block;height:5px;border-radius:3px;background:var(--line,#3a3835);margin:5px 0 3px;overflow:hidden;max-width:220px}.lvb i{display:block;height:100%;background:#81b64c;border-radius:3px}
+.w5r>span{display:flex;flex-direction:column;gap:1px;min-width:0}.w5r small{line-height:1.35}
+.ecat{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.ecat>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px}.ecat>div>i{grid-column:1/3;height:5px;border-radius:3px;background:#e0a03c;display:block;min-width:2px}.ecat details{grid-column:1/3}.ecat small{color:var(--fg-3)}
+.kpis.k4{grid-template-columns:repeat(2,1fr)}
+.durpick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.durpick button{flex:1;min-width:52px;padding:8px 4px;border-radius:8px;border:1px solid var(--line,#3a3835);background:transparent;color:inherit;font:700 14px inherit}.durpick button[aria-pressed=true]{background:#81b64c;color:#16210d;border-color:#81b64c}
+.todayh{margin:12px 0 0;font-size:18px}
+.todayc .plist{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--fg-2)}.resume{border:1px solid #81b64c}
+details.cardx>summary{cursor:pointer;font-weight:700}
 .chest{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:linear-gradient(#f6c244,#d99a1e);color:#3a2604;font:800 16px var(--font,inherit);box-shadow:0 4px 0 #9c6b0c;cursor:pointer;animation:chestw 2.4s ease-in-out infinite}.chest small{font-weight:600;font-size:12px}
 @keyframes chestw{0%,80%,100%{transform:none}85%{transform:rotate(-2deg)}90%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
 .cx{font-style:normal;margin-left:4px;padding:0 5px;border-radius:6px;background:#f6c244;color:#3a2604;font-weight:800;display:inline-block;animation:cxpop .35s ease-out}
@@ -552,7 +563,8 @@ import { describe as describePos, miniPosition, attackersQuestion, checksQuestio
 import { caroKann, whiteE4, blackD4, emptyTree as repEmpty, addLine as repAddLine, nodeAt as repNodeAt, removeAt as repRemoveAt, fenAt as repFenAt, drillPositions, judgeRepMove, opponentReply, countNodes, leaves as repLeaves } from './src/learn/repertoire.js';
 import { weeklyReport } from './src/train/report.js';
 import { TACTIC_NAMES, TACTIC_THEORY, topicUpdate, weakness, weakTopics, tacticPlan, woodpeckerSet, cycleSummary, xpFor, levelOf, stars, missions, intStep, intRetry, intTakeRetry, intPickTopic, comboMult, fireUpdate, fireState, chestRoll, ACHIEVEMENTS, newAchievements, weekXp, tired, QUESTS, dailyQuests, questValue, LEAGUES, ghostRank, leagueUpdate, fireRepair, BOARD_THEMES } from './src/train/tactics.js';
-import { PROFILE_TOPICS, REQUESTED_THEMES, failType, attemptScore, logAttemptRec, themeUpdate, themeSnapshot, themeRow, INDICATORS, tisScore, calcAccuracy, patternRecognition, deepCalc, retention, wdStep, wdItems, wdProgress, seedThemes, WD_STATES, WD, relatedCheck, reviewVariant, pickSibling, calcParts, opportunity, transferStats, cogSnapshot, breakPoints, FAIL_NAMES } from './src/train/cogn.js';
+import { PROFILE_TOPICS, REQUESTED_THEMES, failType, attemptScore, logAttemptRec, themeUpdate, themeSnapshot, themeRow, INDICATORS, tisScore, calcAccuracy, patternRecognition, deepCalc, retention, wdStep, wdItems, wdProgress, seedThemes, WD_STATES, WD, relatedCheck, reviewVariant, pickSibling, calcParts, opportunity, transferStats, cogSnapshot, breakPoints, FAIL_NAMES, calcComposite } from './src/train/cogn.js';
+import { ERR_CATS, ERR_RULES, errCategory, errMix, pwStep, topWeak, todayPlan, missionsToday, weekGoals, repeatRate, calcTime, logAcc, consolidated, milestones, DURATIONS } from './src/train/today.js';
 import { gradeAttempt, review as srsReview, newCard, retrievability, dueCards, cardStatus, measuredRetention, migrateOldSrs, expectedMs, DAY as SDAY } from './src/train/srs.js';
 import { needScore, SKILLS, SKILL_NAME, skillsOf, applyResult, status as skillStatus, estimate, stability, reach, snapshot, seedFromLegacy, wilsonLow, CAUSE_SKILLS, rdNow } from './src/train/model.js';
 import { planSession, LENGTHS, sessionSummary, COST } from './src/train/session.js';
@@ -1164,6 +1176,7 @@ function renderMobileCoach(){
 }
 function bubble(title, body, btns, ev){
   if(T?.intense&&INT) body=intStrip()+(body||'');
+  if(T&&TRAIN_BOARD.has(view)){ if(T.predMsg) body=`<div class="predmsg">${T.predMsg}</div>`+(body||''); if(T.state==='play'&&T.idx===(T.p?.setup===false?0:1)&&!T.failed){ if(T.trap) body=cdesc('<b>Esercizio di verifica.</b> Qui c’è uno scacco o una cattura allettante che non funziona: prima di muovere controlla tutte le mosse forzanti e la risposta dell’avversario.')+(body||''); if(T.predict) body=cdesc('<b>Difesa dell’avversario.</b> Dopo la tua mossa dovrai prevedere la sua risposta migliore.')+(body||''); } }
   return `<div class="coach"><div class="face">${coachFace()}</div><div class="bubble"><div class="ctitle">${title}${ev||''}</div>${body||''}${btns?`<div class="cbtns">${btns}</div>`:''}</div></div>`;
 }
 const cdesc=s=>s?`<div class="cdesc">${s}</div>`:'';
@@ -1953,18 +1966,15 @@ function motivate(){
   if(s.fire?.last!==dk && cnt>=FIRE_MIN){ const f=fireUpdate(s.fire, dk);
     s.fire={n:f.n, last:f.last, freezes:f.freezes, best:f.best, lost:f.lost||0, lostOn:f.lostOn||null}; ch=true;
     s.fireDays=[...(s.fireDays||[]).filter(x=>x!==dk), dk].slice(-400);
-    if(f.lost) out.push([`Fuoco perso ieri (${f.lost} giorni): fai ${2*FIRE_MIN} esercizi oggi e torna com’era`,'fire']); else
-    out.push([f.used?`Lo scudo ha salvato il fuoco: ${f.n} giorni`:`🔥 Fuoco acceso: ${f.n} ${f.n===1?'giorno':'giorni di fila'}`,'fire']);
-    if(f.gained) out.push(['🛡 Hai guadagnato uno scudo per il fuoco','fire']); }
-  const rp=fireRepair(s.fire, dk, cnt, FIRE_MIN); if(rp){ s.fire=rp; ch=true; out.push([`🔥 Fuoco riparato: ${rp.n} giorni`,'fire']); }
-  const q=qd(s), qs=dailyQuests(dk);
-  for(const x of qs) if(!q.done.includes(x.id) && questValue(x,q)>=x.of){ q.done=[...q.done, x.id]; gainXp(s, x.xp); ch=true; out.push([`✓ Missione: ${x.n} (+${x.xp})`,'fire']); if(q.done.length===qs.length) out.push(['Tutte le missioni fatte: apri il forziere delle missioni','fire']); }
-  if(ch||s.qd?.day!==dk) s.qd=q;
-  const lg=leagueUpdate(s.league, s.xpDay, dk); if(lg.week!==s.league?.week){ s.league={tier:lg.tier, week:lg.week}; ch=true;
+  }
+  const rp=fireRepair(s.fire, dk, cnt, FIRE_MIN); if(rp){ s.fire=rp; ch=true; }
+  const q=qd(s); if(s.qd?.day!==dk){ s.qd=q; ch=true; }
+  try{ const mm=missionsCheck(s); if(mm.length){ ch=true; for(const m of mm) out.push([m,'fire']); } }catch(e){ console.warn(e); }
+  const lg=leagueUpdate(s.league, s.xpDay, dk); if(lg.week!==s.league?.week){ s.league={tier:Math.max(lg.tier, s.league?.tier||0), week:lg.week}; ch=true;
     if(lg.moved>0) setTimeout(()=>celebrate(`Lega ${LEAGUES[lg.tier]}`, 'Hai battuto tutte le tue ultime 4 settimane: promosso.'), 600);
-    if(lg.moved<0) out.push([`Scendi in lega ${LEAGUES[lg.tier]}: questa settimana riprenditi il posto`,'fire']); }
+  }
   const steps=PROGRAMS[s.progLen||30], d=dayProg(s);
-  if(s.progDay!==dk && steps.every(x=>(d[x.k]||0)>=x.of)){ s.progDay=dk; s.progDone=(s.progDone||0)+1; ch=true; if(s.chestDay!==dk) out.push(['Programma completato: apri il forziere!','fire']); }
+  if(s.progDay!==dk && steps.every(x=>(d[x.k]||0)>=x.of)){ s.progDay=dk; s.progDone=(s.progDone||0)+1; ch=true; }
   const w=weekXp(s.xpDay, dk); if(!s.weekWin && w.prev>0 && w.cur>w.prev){ s.weekWin=dk; ch=true; out.push(['Hai superato i punti della settimana scorsa','fire']); }
   const na=newAchievements(s), silent=!s.ach;
   if(na.length||silent){ s.ach={...(s.ach||{})}; for(const id of na) s.ach[id]=now; ch=true;
@@ -1986,17 +1996,19 @@ function openChest(kind){ const s=tstats(), dk=dayKey(Date.now()), q=qd(s);
   if(r.kind==='boost') s.boostUntil=Date.now()+r.min*60000;
   saveStats(s); celebrate('Forziere aperto', r.text); motivate(); renderPanel(); }
 function leagueHTML(s){ const t=s.league?.tier||0, g=ghostRank(s.xpDay, dayKey(Date.now())), nm=['Tu, questa settimana','Tu, 1 settimana fa','Tu, 2 settimane fa','Tu, 3 settimane fa','Tu, 4 settimane fa'];
-  return `<section class="cardx"><h2>Lega ${LEAGUES[t]} <small class="h2s">contro te stesso</small></h2><p class="lgp">Sfidi le tue ultime 4 settimane, contando i punti fino allo stesso giorno. Primo a fine settimana: sali di lega. Ultimo: scendi.</p>
+  return `<section class="cardx"><h2>Lega ${LEAGUES[t]} <small class="h2s">contro te stesso</small></h2><p class="lgp">Sfidi le tue ultime 4 settimane, contando i punti fino allo stesso giorno. Primo a fine settimana: sali di lega. Non si scende mai: conta solo migliorare rispetto a te stesso.</p>
     <div class="lgt">${g.rows.map((r,i)=>`<div class="${r.w===0?'me':''}${i===0?' up':i===4?' dn':''}"><i>${i+1}</i><span>${nm[r.w]}</span><b>${r.xp}</b></div>`).join('')}</div>
     <div class="tiers">${LEAGUES.map((n,i)=>`<span class="${i===t?'cur':i<t?'past':''}">${n}</span>`).join('')}</div></section>`; }
 function calendarHTML(s){ const lit=new Set(s.fireDays||[]), now=new Date(), today=dayKey(Date.now()), wd=(now.getDay()+6)%7, cells=[];
   for(let i=-(wd+28);i<=6-wd;i++){ const k=dayKey(Date.now()+i*864e5); cells.push(`<i class="${lit.has(k)?'on':''}${k===today?' td':''}${i>0?' fu':''}" title="${k}"></i>`); }
-  return `<section class="cardx"><h2>Giorni di fuoco <small class="h2s">attuale ${s.fire?.n||0} · record ${s.fire?.best||0}</small></h2><div class="cal"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b>${cells.join('')}</div></section>`; }
+  return `<section class="cardx"><h2>Giorni di allenamento <small class="h2s">${daysTrained(s)} nelle ultime 4 settimane</small></h2><div class="cal"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b>${cells.join('')}</div></section>`; }
 function themesHTML(s){ const lv=levelOf(s.xp||0).lv, cur=prefs.theme||0, all=[...THEMES.map((t,i)=>({l:t[0],d:t[1],n:['Verde','Legno','Blu','Grigio','Terracotta'][i]||'Classica',lv:1})), ...BOARD_THEMES];
   let k=0; return `<section class="cardx"><h2>Scacchiere <small class="h2s">nuove si sbloccano salendo di livello</small></h2><div class="themes">${all.map(t=>{ const ok=lv>=t.lv, idx=ok?k++:-1; return `<button type="button" class="thm${idx===cur?' cur':''}" ${ok?`data-act="theme:${idx}"`:'disabled'}><span style="background:linear-gradient(135deg,${t.l} 50%,${t.d} 50%)"></span><small>${esc(t.n)}${ok?'':` · liv. ${t.lv}`}</small></button>`; }).join('')}</div></section>`; }
-function trophiesHTML(s){ const have=s.ach||{}, n=ACHIEVEMENTS.filter(a=>have[a.id]).length;
-  return `<section class="cardx"><h2>Trofei <small class="h2s">${n} su ${ACHIEVEMENTS.length}</small></h2><div class="trophies">${ACHIEVEMENTS.map(a=>`<div class="tro${have[a.id]?' got':''}"><i>${have[a.id]?'🏆':'🔒'}</i><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div></section>`; }
-function fireChip(s){ const f=fireState(s.fire, dayKey(Date.now())), sh=s.fire?.freezes||0, shs=sh?` <span class="shd">🛡${sh>1?'×'+sh:''}</span>`:'';
+function trophiesHTML(s){ const have=s.ach||{}, AC=ACHIEVEMENTS.filter(a=>!/^fire/.test(a.id)), n=AC.filter(a=>have[a.id]).length;
+  return `<details class="more cardx"><summary>Trofei di attività: ${n} su ${AC.length}</summary><small class="muted">Contano quanto ti alleni, non quanto migliori: per i progressi veri guarda i traguardi di competenza.</small><div class="trophies">${AC.map(a=>`<div class="tro${have[a.id]?' got':''}"><i>${have[a.id]?'🏆':'🔒'}</i><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div></details>`; }
+function fireChip(s){ const n=daysTrained(s); return n?` <span class="fire on" title="Giorni di allenamento nelle ultime 4 settimane">${n}/28 giorni</span>`:''; }
+function daysTrained(s){ const lit=new Set(s.fireDays||[]); let n=0; for(let i=0;i<28;i++) if(lit.has(dayKey(Date.now()-i*864e5))) n++; return n; }
+function fireChipOld(s){ const f=fireState(s.fire, dayKey(Date.now())), sh=s.fire?.freezes||0, shs=sh?` <span class="shd">🛡${sh>1?'×'+sh:''}</span>`:'';
   if(f.state==='lit') return ` <span class="fire on">🔥 ${f.n}</span>${shs}`;
   if(f.state==='todo') return ` <span class="fire todo">🔥 ${f.n} · salvalo oggi</span>${shs}`;
   if(f.state==='shield') return ` <span class="fire todo">🛡 ${f.n} · lo scudo lo salva</span>`;
@@ -2009,10 +2021,10 @@ function questCard(s){ const dk=dayKey(Date.now()), q=qd(s), qs=dailyQuests(dk),
     ${qs.map(x=>{ const v=questValue(x,q), ok=q.done.includes(x.id); return `<div class="qrow${ok?' done':''}"><span><b>${esc(x.n)}</b><span class="qbar"><i style="width:${Math.round(v/x.of*100)}%"></i></span></span><em>${ok?'✓':x.k==='acc'?(q.n?Math.round(q.ok/q.n*100)+'% su '+q.n:'–'):v+'/'+x.of}</em><small>+${x.xp}</small></div>`; }).join('')}
     ${done===qs.length?(q.chest?`<div class="note2">Forziere delle missioni: <b>${esc(q.chest)}</b>. Domani tre missioni nuove.</div>`:'<button type="button" class="chest" data-act="qchest-open">🎁 Forziere delle missioni<small>Hai completato tutte e tre</small></button>'):''}</section>`; }
 function leagueLine(s){ const t=s.league?.tier||0, g=ghostRank(s.xpDay, dayKey(Date.now()));
-  return `<button type="button" class="wkline lg" data-nav-go="progress"><span>Lega <b>${LEAGUES[t]}</b> · <b>${g.rank}°</b> su 5</span><span>${g.rank===1?'▲ in promozione':g.rank===5?'▼ a rischio':'contro te stesso'}</span></button>`; }
+  return `<button type="button" class="wkline lg" data-nav-go="progress"><span>Lega <b>${LEAGUES[t]}</b> · <b>${g.rank}°</b> su 5</span><span>${g.rank===1?'▲ in promozione':'contro te stesso'}</span></button>`; }
 function weekLine(s){ const w=weekXp(s.xpDay, dayKey(Date.now())), n=ACHIEVEMENTS.filter(a=>(s.ach||{})[a.id]).length, b=(s.boostUntil||0)-Date.now();
   return `<button type="button" class="wkline" data-nav-go="progress"><span>Settimana <b>${w.cur}</b> punti${w.prev?` · la scorsa ${w.prev}${w.cur>w.prev?' ▲':''}`:''}</span><span>🏆 ${n}/${ACHIEVEMENTS.length}</span></button>`
-    +(b>0?`<div class="boost">Punti doppi ancora per ${Math.ceil(b/60000)} min</div>`:''); }
+; }
 function flushPending(conf=null){ if(T?.pending){ const P=T.pending; T.pending=null; T.askConf=false; T.cardInfo=commitRecord(P, conf); } }
 window.addEventListener('pagehide',()=>{ try{ flushPending(); }catch{} });
 function cardInfoText(){ const i=T?.cardInfo; if(!i) return ''; const d=(i.due-Date.now())/SDAY;
@@ -2076,12 +2088,13 @@ function puzzleMove(from,to,promotion,dragged){
     setTimeout(()=>{ if(T!==myT) return; T.c=new Chess(T.realFen); T.mark=null; T.arrowU=it.threat; T.arrowC='var(--arrow-threat)'; T.state='play'; renderBoard(false); renderPanel(); }, ok?900:1400);
     return;
   }
+  if(T?.state==='predict') return predictMove(from,to,promotion);
   if(!T||T.state!=='play') return renderBoard(false);
   const p=T.p, fen=T.c.fen(), uci=from+to+(promotion||'');
   const first = T.idx===(p.setup===false?0:1);
   if(judge(fen, p.moves[T.idx], uci, first?(p.accept||[]):[])==='wrong'){
     let mv; try{ mv=T.c.move({from,to,promotion}); }catch{ return renderBoard(false); }
-    if(T.wrongMs==null&&T.t0) T.wrongMs=Math.round(performance.now()-T.t0); sound(mv); T.state='wrong'; T.blindHidden=false; T.mark={sq:to,cls:'blunder'}; renderBoard(!dragged);
+    if(T.wrongMs==null&&T.t0) T.wrongMs=Math.round(performance.now()-T.t0); if(!T.wrongInfo){ let hg=false; try{ hg=safetyCheck(fen, uci).some(x=>x.type==='allowsMate'||x.type==='hangs'); }catch{} T.wrongInfo={forcing:/[+x#]/.test(mv.san), hangs:hg, mv:uci}; } sound(mv); T.state='wrong'; T.blindHidden=false; T.mark={sq:to,cls:'blunder'}; renderBoard(!dragged);
     if(!T.failed){ T.failed=true; recordResult(false); }
     if(T.mode==='rush'){ T.rush.lives--; renderPanel(); const myT=T; setTimeout(()=>{ if(T===myT) nextRush(); },750); return; }
     if(T.exam){ EXAMST.errors++; EXAMST.results?.push({ok:false, theme:T.p.examTheme}); clearInterval(examTimer); renderPanel(); const myT=T; setTimeout(()=>{ if(T===myT) nextExam(); },900); return; }
@@ -2098,6 +2111,7 @@ function puzzleMove(from,to,promotion,dragged){
     if(T.exam){ EXAMST.results?.push({ok:true, theme:T.p.examTheme}); clearInterval(examTimer); const myT=T; setTimeout(()=>{ if(T===myT) nextExam(); },500); }
     return;
   }
+  if(T.predict&&!T.failed&&!T.usedHelp){ T.state='predict'; renderBoard(!dragged); renderPanel(); return; }
   T.state='wait'; renderBoard(!dragged); renderPanel(); const myT=T;
   setTimeout(()=>{ if(T!==myT) return; const r=T.c.move(uciObj(p.moves[T.idx])); T.idx++; T.mark=null; T.state='play'; sound(r); if(T.gmMode) T.blindHidden=true; renderBoard(true); renderPanel(); },500);
 }
@@ -2246,7 +2260,7 @@ async function checkThink(){
   const fb=T.steps.findIndex(x=>!x.ok), lineScore = fb<0 ? (T.entered.length>=Math.min(3,sol.length)?1:0.7) : fb/Math.max(1,T.entered.length)*0.6;
   // minaccia (solo laboratorio): la migliore mossa dell'avversario se toccasse a lui, se vince materiale o dà matto
   let threatScore=null;
-  if(T.labItem){ const ff=flipFen(fen); let real=null, okSet=[];
+  { const ff=flipFen(fen); let real=null, okSet=[];
     try{ const tr=await engine.search(ff,'go depth 12 movetime 1500'); if(T!==myT) return;
       const b=tr?.[0]; if(b){ const mv=new Chess(ff).move(uciObj(b.pv[0])); const gain=mv.captured?see(ff,b.pv[0]).net:0;
         if(b.s.mate>0||gain>=2) { real={u:b.pv[0], san:mv.san, mate:b.s.mate>0}; okSet=tr.filter(l=>lineCp(b.s)-lineCp(l.s)<=60).map(l=>l.pv[0]); } } }catch{}
@@ -2255,9 +2269,10 @@ async function checkThink(){
   const endFen=g.fen(); const eg=new Chess(endFen);
   let ev; if(eg.isCheckmate()) ev={mate:eg.turn()==='w'?-1:1}; else { const r=await engine.search(endFen,'go depth 12 movetime 1500'); if(T!==myT) return; ev=r?.[0]?scoreWhite(r[0],eg.turn()):{cp:0}; }
   T.endEv=ev; const b=evalBucket(ev), evalScore = T.given===b?1:Math.abs(T.given-b)===1?0.4:0;
+  T.result=!!T.steps[0]?.ok;
   T.parts={cand:candScore, line:lineScore, eval:evalScore, threat:threatScore}; T.score=threatScore==null?(candScore+lineScore+evalScore)/3:(candScore+lineScore+evalScore+threatScore)/4;
   const s=tstats(), now=Date.now(), ms=T.t0?Math.round(performance.now()-T.t0):null;
-  { const cp=calcParts(T.steps, sol, candScore, evalScore); T.cparts=cp; s.calcLog=[...(s.calcLog||[]), {t:now, first:cp.first, cand:cp.cand, line:cp.line, def:cp.def, vis:cp.vis, eval:cp.eval, plies:cp.plies, ms}].slice(-100); }
+  { const cp=calcParts(T.steps, sol, candScore, evalScore); T.cparts=cp; s.calcLog=[...(s.calcLog||[]), {t:now, first:cp.first, cand:cp.cand, line:cp.line, def:cp.def, vis:cp.vis, eval:cp.eval, plies:cp.plies, ms, threat:threatScore, res:!!T.result}].slice(-100); taskBump(s,'think'); }
   for(const [task,sc,d] of [['cands',candScore,1100],['line',lineScore,1100+80*sol.length],['eval',evalScore,1050]]) s.model=applyResult(s.model,{task},{score:sc,d,now,ms,w:0.8,chance:task==='eval'?0.2:0});
   s.mhist=snapshot(s.mhist,s.model,now); addTime(s, ms); Object.assign(s, recordDay(s, now, s.rating)); saveStats(s);
   if(SESS) SESS.results.push({type:'think', score:T.score, skills:['candidates','calculation','evaluation'], ms});
@@ -2447,7 +2462,7 @@ async function nextSessionItem(){
   flushPending();
   if(!SESS) return trainAct('train-hub');
   while(SESS && SESS.i<SESS.plan.length){
-    const it=SESS.plan[SESS.i++];
+    const it=SESS.plan[SESS.i++]; saveSess();
     let ok=false; try{ ok=await runSessionItem(it); }catch(e){ console.warn('sessione', e); }
     if(ok!==false) return;
   }
@@ -2466,17 +2481,20 @@ async function runSessionItem(it){
   if(it.type==='ends'){ const d=ENDGAMES.find(e=>!s.ends[e.id])||ENDGAMES[Math.floor(Math.random()*ENDGAMES.length)]; startGame(undefined,{...d, next:'train-sess-next'}); return true; }
   if(it.type==='guess'){ startMaster(MASTER_GAMES[Math.floor(Math.random()*MASTER_GAMES.length)].id, extra); return true; }
   if(it.type==='think') return startThink(extra);
+  if(it.type==='trap') return startTrap(extra);
+  if(it.type==='defense') return startDefense(extra);
+  if(it.type==='pause'){ stopTrain(); T={sub:'pause'}; flipped=false; enterTrain('train'); return true; }
   await startSkill(it.type, extra); return true;
 }
 function endSession(){
   flushPending();
   if(!SESS) return trainAct('train-hub');
-  const S_=SESS; SESS=null; const s=tstats(), sum=sessionSummary(S_.results), now=Date.now();
+  const S_=SESS; SESS=null; clearSess(); const s=tstats(), sum=sessionSummary(S_.results), now=Date.now();
   const touched=[...new Set(S_.results.flatMap(r=>r.skills||[]))];
   const deltas=touched.map(k=>({k, before:S_.before[k]?Math.round(S_.before[k].mu):null, after:s.model?.[k]?estimate(s.model[k],now):null})).filter(x=>x.after);
   s.sessions=[...(s.sessions||[]), {at:S_.at, len:S_.len, n:sum.n, ok:sum.ok, rev:sum.reviews, min:Math.round((now-S_.at)/60000)}].slice(-90);
   if(S_.tac&&sum.n>0) s.tacDay=dayKey(now); saveStats(s);
-  stopTrain(); T={sub:'sessend', sum, deltas, len:S_.len, min:Math.round((now-S_.at)/60000), tac:!!S_.tac, xp:S_.xp||0, best:S_.best||0}; flipped=false; enterTrain('train');
+  stopTrain(); T={sub:'sessend', sum, deltas, len:S_.len, min:Math.round((now-S_.at)/60000), tac:!!S_.tac, xp:S_.xp||0, best:S_.best||0, ec:S_.ec||{}, pred:S_.pred||null, today:!!S_.today, w0:S_.weakAtStart||[]}; flipped=false; enterTrain('train');
 }
 function isMine(color){ const h=R?.headers||{}; const me=h.White==='Tu'?'w':h.Black==='Tu'?'b':null; return !me||me===color; }
 function causeHTML(key, show){
@@ -2658,7 +2676,7 @@ function trainAct(a){
   if(a==='train-cands-go') return compareCands();
   if(a==='train-line-undo'){ if((T?.task==='line'||(T?.task==='think'&&T.stage==='line'))&&T.state==='play'&&T.entered.length){ T.entered.pop(); T.c.undo(); lineArrows(); renderBoard(false); renderPanel(); } return; }
   if(a==='train-line-go') return checkLine();
-  if(a==='train-think-cands'&&T?.labItem&&T.stage==='cands'&&T.cands.length){ T.stage='threat'; T.arrowsList=null; T.c=new Chess(flipFen(T.p.fen)); T.state='play'; renderBoard(false); return renderPanel(); }
+  if(a==='train-think-cands'&&T?.task==='think'&&T.stage==='cands'&&T.cands.length){ T.stage='threat'; T.arrowsList=null; T.c=new Chess(flipFen(T.p.fen)); T.state='play'; renderBoard(false); return renderPanel(); }
   if(a==='lab-nothreat'){ if(T?.stage!=='threat') return; T.threatGuess=null; T.stage='line'; T.frozen=T.p.fen; T.c=new Chess(T.p.fen); T.entered=[]; renderBoard(false); return renderPanel(); }
   if(a==='train-think-cands'){ if(T?.task!=='think'||T.stage!=='cands'||!T.cands.length) return; T.stage='line'; T.frozen=T.p.fen; T.c=new Chess(T.p.fen); T.entered=[]; T.arrowsList=null; renderBoard(false); return renderPanel(); }
   if(a==='train-think-line'){ if(T?.task!=='think'||T.stage!=='line'||!T.entered.length) return; T.stage='eval'; T.state='choice'; return renderPanel(); }
@@ -2684,9 +2702,16 @@ function trainAct(a){
   if(a.startsWith('train-end:')){ const d=ENDGAMES.find(e=>e.id===a.slice(10)); if(d) startGame(undefined,d); return; }
   if(a==='train-sess-next') return nextSessionItem();
   if(a==='train-sess-end') return endSession();
-  if(a.startsWith('train-sess:')) return startSession(a.slice(11));
+  if(a.startsWith('train-sess:')) return startToday(LENGTHS[a.slice(11)]?.min||25);
+  if(a==='today-go') return startToday(tstats().todayMin||20);
+  if(a.startsWith('today-go:')) return startToday(+a.slice(9));
+  if(a.startsWith('today-min:')){ const s=tstats(); s.todayMin=+a.slice(10); saveStats(s); return renderPanel(); }
+  if(a==='today-resume') return resumeSess();
+  if(a==='today-drop'){ clearSess(); return renderPanel(); }
+  if(a.startsWith('today-weak:')) return startTacTopic(a.slice(11));
+  if(a.startsWith('today-task:')){ const k=a.slice(11); SESS=null; flushPending(); stopTrain(); if(k==='trap') return startTrap(); if(k==='defense') return startDefense(); if(k==='think') return startThink(); if(k==='tactic') return startToday(10,{tacOnly:true}); return startSkill(k); }
 }
-window.__trainState=()=>T&&T.p?{fen:T.p.fen,moves:T.p.moves,idx:T.idx,state:T.state,flipped,task:T.task||null,lesson:T.lesson?.id||null,answer:T.q?.answer||T.answer||null,threat:T.p.threat||null,smart:T.smart||null,stage:T.stage||null,askConf:!!T.askConf,sess:T.sessItem?.type||null,exam:!!T.exam,cands:T.cands||null,entered:T.entered||null,q:T.q||null,pair:T.pair||null,steps:T.steps||null,verdict:T.verdict||null, cogK:T.cogK||T.sessItem?.k||null, sibOf:T.sibOf||null, topics:T.p.topics||null, pid:T.p.id||null}:null; // lettura per i test
+window.__trainState=()=>T&&T.p?{fen:T.p.fen,moves:T.p.moves,idx:T.idx,state:T.state,flipped,task:T.task||null,lesson:T.lesson?.id||null,answer:T.q?.answer||T.answer||null,threat:T.p.threat||null,smart:T.smart||null,stage:T.stage||null,trap:!!T.trap,predict:!!T.predict,sub:T.sub||null,askConf:!!T.askConf,sess:T.sessItem?.type||null,exam:!!T.exam,cands:T.cands||null,entered:T.entered||null,q:T.q||null,pair:T.pair||null,steps:T.steps||null,verdict:T.verdict||null, cogK:T.cogK||T.sessItem?.k||null, sibOf:T.sibOf||null, topics:T.p.topics||null, pid:T.p.id||null}:null; // lettura per i test
 let drillN=0;
 async function nextDrill(){
   const list=await loadDrills(); if(!list.length){ T={mode:'puzzle',empty:true}; return enterTrain('puzzle'); }
@@ -2735,6 +2760,7 @@ function checkHawk(){
 function nextMistake(){ const list=T.list; T.mi=(T.mi+1)%list.length; startPuzzle(list[T.mi],'mistakes'); }
 function trainCoach(){
   if(!T) return '';
+  if(T.state==='predict') return bubble('<span class="t">Che cosa risponde l’avversario?</span>', cdesc('Prima di vedere la sua mossa, giocala tu: muovi un suo pezzo. Cerca la difesa più fastidiosa per te, non quella che speri.'));
   if(view==='coords'){
     if(T.over) return bubble(`${icon(T.record?'brilliant':'best',24)}<span class="t">${T.score} case in 30 secondi${T.record?' · nuovo record!':''}</span>`, cdesc('Più sei veloce a trovare le case, più velocemente leggi le varianti.'), '<button type="button" class="cbtn g" data-act="train-coords-go">Ancora</button>');
     if(!T.started) return bubble('<span class="t">Tocca la casa indicata, più veloce che puoi</span>', cdesc('Hai 30 secondi. Le coordinate sul bordo sono nascoste.'), '<button type="button" class="cbtn g" data-act="train-coords-go">Via!</button>');
@@ -2766,13 +2792,13 @@ function trainCoach(){
     const side=new Chess(T.p.fen).turn()==='w'?'Bianco':'Nero', san=u=>fig(uciToSan(T.p.fen,u));
     if(T.stage==='threat') return bubble(`<span class="t">2. Che cosa minaccia l’avversario?</span>`, cdesc('Se toccasse a lui, che cosa giocherebbe? Muovi un suo pezzo, oppure tocca “Nessuna minaccia”.'), '<button type="button" class="cbtn" data-act="lab-nothreat">Nessuna minaccia</button>');
     if(T.stage==='cands') return bubble(`<span class="t">1. Le tue candidate: tocca al ${side}</span>`, cdesc('Posizione critica. Prima di calcolare, scegli fino a 3 mosse da considerare: scacchi, catture, minacce, ma anche le mosse tranquille.')+`<div class="candlist">${T.cands.map(u=>`<span>${san(u)}</span>`).join('')||'<span>nessuna ancora</span>'}</div>`, T.cands.length?'<button type="button" class="cbtn g" data-act="train-think-cands">Ho le mie candidate</button>':'');
-    if(T.stage==='line') return bubble('<span class="t">2. Calcola la variante della candidata migliore</span>', (T.entered.length?'':cdesc('La scacchiera resta ferma: inserisci la variante (tue mosse e risposte) fino a una posizione che sai giudicare.'))+`<div class="lsteps">${T.entered.map((u,i)=>`<span>${fig(pvToSan(T.p.fen,T.entered.slice(0,i+1),99).split(' ').slice(-1)[0])}</span>`).join('')||'<span class="pend">nessuna mossa</span>'}</div>`, `<button type="button" class="cbtn" data-act="train-line-undo" ${T.entered.length?'':'disabled'}>Annulla</button><button type="button" class="cbtn g" data-act="train-think-line" ${T.entered.length?'':'disabled'}>Fine variante</button>`);
-    if(T.stage==='eval') return bubble('<span class="t">3. Alla fine della tua variante, chi sta meglio?</span>', cdesc(`Variante: ${fig(pvToSan(T.p.fen,T.entered,99))}`)+`<div class="answers" style="grid-template-columns:repeat(5,1fr)">${EVAL_BUCKETS.map((n,i)=>`<button type="button" class="cbtn" data-act="train-think-eval:${i}">${n.replace('Il ','').replace(' sta ',' ')}</button>`).join('')}</div>`);
+    if(T.stage==='line') return bubble('<span class="t">3. Calcola la variante, con le risposte migliori dell’avversario</span>', (T.entered.length?'':cdesc('La scacchiera resta ferma: inserisci la variante, le tue mosse e le risposte più forti dell’avversario, fino a una posizione che sai giudicare. La prima mossa è la tua scelta.'))+`<div class="lsteps">${T.entered.map((u,i)=>`<span>${fig(pvToSan(T.p.fen,T.entered.slice(0,i+1),99).split(' ').slice(-1)[0])}</span>`).join('')||'<span class="pend">nessuna mossa</span>'}</div>`, `<button type="button" class="cbtn" data-act="train-line-undo" ${T.entered.length?'':'disabled'}>Annulla</button><button type="button" class="cbtn g" data-act="train-think-line" ${T.entered.length?'':'disabled'}>Fine variante</button>`);
+    if(T.stage==='eval') return bubble('<span class="t">4. Alla fine della tua variante, chi sta meglio?</span>', cdesc(`Variante: ${fig(pvToSan(T.p.fen,T.entered,99))}`)+`<div class="answers" style="grid-template-columns:repeat(5,1fr)">${EVAL_BUCKETS.map((n,i)=>`<button type="button" class="cbtn" data-act="train-think-eval:${i}">${n.replace('Il ','').replace(' sta ',' ')}</button>`).join('')}</div>`);
     if(T.stage==='check') return bubble('<span class="t">Stockfish confronta il tuo ragionamento…</span>', cdesc('Candidate, variante e valutazione, una per una.'));
     if(T.noEngine) return bubble('<span class="t">Stockfish non è disponibile</span>', cdesc('Riprova tra poco.'), '<button type="button" class="cbtn g" data-act="train-next">Avanti</button>');
     const P_=T.parts, mk=v=>v>=1?'✓':v>0?'≈':'✗', bad=T.steps.find(x=>!x.ok);
-    return bubble(`${icon(T.score>=0.85?'brilliant':T.score>=0.67?'best':T.score>=0.4?'good':'mistake',24)}<span class="t">Processo: ${Math.round(T.score*100)}%</span>`,
-      cdesc(`<b>${mk(P_.cand)} Candidate:</b> ${T.cs.bestFound?'avevi considerato la mossa migliore':T.cs.found?`ne avevi ${T.cs.found} delle 3 migliori`:'le migliori ti erano sfuggite'}. Stockfish: ${T.top.map(san).join(', ')}.`)
+    return bubble(`${icon(T.score>=0.85?'brilliant':T.score>=0.67?'best':T.score>=0.4?'good':'mistake',24)}<span class="t">Processo: ${Math.round(T.score*100)}% · Risultato: ${T.result?'mossa giusta':'mossa sbagliata'}</span>`,
+      cdesc(`<b>${T.result?'✓':'✗'} Risultato:</b> la tua scelta, ${T.entered[0]?fig(uciToSan(T.p.fen,T.entered[0])):'—'}, ${T.result?'è fra le mosse migliori':'non è fra le mosse migliori'}. Il risultato e il processo si valutano separatamente: si può trovare la mossa senza un calcolo completo, o calcolare bene e sbagliare il giudizio.`)+cdesc(`<b>${mk(P_.cand)} Candidate:</b> ${T.cs.bestFound?'avevi considerato la mossa migliore':T.cs.found?`ne avevi ${T.cs.found} delle 3 migliori`:'le migliori ti erano sfuggite'}. Stockfish: ${T.top.map(san).join(', ')}.`)
       +cdesc(`<b>${mk(P_.line)} Variante:</b> ${bad?`${bad.own?'la tua mossa':'la risposta prevista'} ${fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.u))} non va (meglio ${bad.best?fig(uciToSan(fenAfter(T.p.fen,T.entered.slice(0,T.steps.indexOf(bad))),bad.best)):'altro'})`:'corretta'}. Variante di riferimento (Stockfish): ${fig(lineNum(T.p.fen,T.p.moves))}.`)
       +(T.cparts?cdesc(`<b>Parti del calcolo:</b> prima mossa ${T.cparts.first?'giusta':'sbagliata'} · ${T.cparts.def==null?'nessuna risposta avversaria inserita':`risposte dell’avversario giuste ${Math.round(T.cparts.def*100)}%`} · ${T.cparts.plies} ${T.cparts.plies===1?'semimossa':'semimosse'} senza errori su ${T.p.moves.length} della variante di riferimento.`):'')
       +(P_.threat!=null?cdesc(`<b>${mk(P_.threat)} Minaccia:</b> ${T.threatReal?`l’avversario minacciava ${fig(T.threatReal.san)}${T.threatReal.mate?' (matto)':''}`:'nessuna minaccia concreta'}; tu hai indicato ${T.threatGuess?fig(uciToSan(flipFen(T.p.fen),T.threatGuess)):'nessuna minaccia'}.`):'')
@@ -2929,6 +2955,13 @@ function miniBoard(fen, arrows=[], flip=false){
   for(const a of arrows){ if(!a?.u) continue; const [x1,y1]=sq(a.u.slice(0,2)), [x2,y2]=sq(a.u.slice(2,4)); out+=`<line x1="${x1+.5}" y1="${y1+.5}" x2="${x2+.5}" y2="${y2+.5}" stroke="${a.c}" stroke-width=".16" stroke-linecap="round" opacity=".9"/><circle cx="${x2+.5}" cy="${y2+.5}" r=".2" fill="${a.c}"/>`; }
   return `<svg class="mini" viewBox="0 0 8 8" role="img" aria-label="Diagramma">${out}</svg>`;
 }
+const CAUSE_CAT={tattico:'motivo', calcolo:'calcolo', minaccia:'minaccia', difensivo:'minaccia', candidate:'impulsivo'};
+function errTopics(e){ try{ const g1=new Chess(e.fen); g1.move(uciObj(e.bestPv[0])); if(g1.isCheckmate()) return ['mate1']; return analyzeLine(e.fen, e.bestPv.slice(0,5)).topics.filter(t=>PROFILE_TOPICS.includes(t)); }catch{ return []; } }
+function profileLinkHTML(e){ const s=tstats(), now=Date.now(), ts=errTopics(e), c=CAUSE_CAT[e.cause], w5=weak5(s, now), rows=[];
+  for(const t of ts){ const w=s.wd?.[t], st=s.tp?.[t], inTop=w5.find(x=>x.id==='t:'+t);
+    rows.push(`<b>${esc(TACTIC_NAMES[t]||t)}</b>: ${inTop?`è una delle tue 5 debolezze (${esc(W5_ST[inTop.state]||inTop.state)})`:w?`nel rilevatore: ${esc(WD_STATES[w.state]||w.state)}`:st?.n?`nei puzzle la stima è ${Math.round(st.mu)} su ${st.n} prove: il tema lo conosci, in partita non l’hai visto`:'tema ancora poco allenato'}`); }
+  if(c){ const pw=s.pw?.[c]; rows.push(`<b>${esc(ERR_CATS[c])}</b>: ${pw&&pw.state!=='superata'?'è già un’abitudine da correggere nel tuo profilo: questo errore la conferma':'tipo di errore che la sessione di oggi tiene d’occhio'}`); }
+  return rows.length?`<div class="qa"><b>10. Collegamento al tuo profilo</b><span>${rows.join('<br>')}</span>${ts[0]?`<button class="btn2 alt" type="button" data-act="today-weak:${ts[0]}" style="margin-top:6px">Allena ${esc((TACTIC_NAMES[ts[0]]||ts[0]).toLowerCase())}</button>`:''}</div>`:''; }
 function errorDetailHTML(e){
   const x=explainError({fen:e.fen, played:e.playedUci, bestPv:e.bestPv, replyPv:e.replyPv, wb:e.wb, wa:e.wa, cause:e.cause, evidence:e.evidence});
   const l=x.lesson&&ALESSONS.find(z=>z.id===x.lesson), flip=x.me==='b';
@@ -2943,6 +2976,7 @@ function errorDetailHTML(e){
     <div class="qa"><b>6. Come ragionare</b><span>${x.reasoning.map(esc).join(' ')}</span></div>
     <div class="qa"><b>7. Il principio</b><span>${esc(x.principle)}</span></div>
     <div class="qa"><b>Causa probabile: ${esc(CAUSE_NAMES[e.cause]||'—')}</b><span>${esc((e.evidence||[]).join('; '))}. È una deduzione dalla posizione, non un giudizio su come hai pensato.</span></div>
+    ${profileLinkHTML(e)}
     <div class="act"><button class="btn2" type="button" data-act="m-retry:${e.id}">8. Riprova la posizione</button><button class="btn2 alt" type="button" data-act="${drillAct}">9. Esercizi su questo schema</button><button class="btn2 alt" type="button" data-act="m-game:${e.gi}:${e.ply}">Nella partita</button></div></div>`;
 }
 function maestroHTML(){
@@ -3186,7 +3220,8 @@ function intCard(s){ const td=intToday(s), g=s.intGoal||100, I=INT;
     <div class="goalpick"><span>Obiettivo al giorno</span>${[50,100,200].map(n=>`<button type="button" data-act="int-goal:${n}" aria-pressed="${g===n}">${n}</button>`).join('')}<em>record ${s.intBest||0} di fila</em></div>
   </section>`; }
 async function startTacTopic(topic){ const it=await pickTac(topic, tacMu()-150); if(!it) return toast('Nessun esercizio su questo tema'); tacItem(it, {tacLoop:topic}); }
-async function startTacSession(min){
+async function startTacSession(min){ return startToday(min, {tacOnly:true}); }
+async function startTacSessionOld(min){
   flushPending(); stopTrain(); const P_=await tacticPool(), s=tstats(), now=Date.now();
   const due=Object.values(s.cards||{}).filter(c=>c.reps>0&&c.due<=now&&!c.id.startsWith('R:')).sort((a,b)=>retrievability(a,now)-retrievability(b,now));
   const plan=mergeWd(tacticPlan({minutes:min, due:due.length, topics:Object.keys(P_.by).filter(t=>P_.by[t].length>=3), tstat:s.tstat||{}, mu:tacMu()}), s, now, min);
@@ -3240,7 +3275,7 @@ function tacticsHTML(){
     ${wdCard(s)}
     ${PG.wpDone&&last?`<div class="note2"><b>Ciclo ${last.k} completato:</b> ${last.ok}/${last.n} giusti, ${fmtS(last.avg)} a esercizio.</div>`:''}
     <div class="kpis"><div><b>${st?.n?e.mu:'–'}</b><span>Livello tattico${st?.n?` (±${2*e.rd})`:''}</span><em>stima interna, non un rating ufficiale</em></div><div><b>${acc7==null?'–':acc7+'%'}</b><span>Riuscita 7 giorni</span><em>${tl.length} esercizi</em></div><div><b>${dueN}</b><span>Da ripassare</span><em>sbagliati o a fatica</em></div></div>
-    <section class="cardx"><h2>Tattica di oggi</h2><p>Prima i ripassi, poi molti esercizi sui tuoi temi più deboli${wk[0]?` (ora: ${wk.slice(0,3).map(x=>(TACTIC_NAMES[x.t]||x.t).toLowerCase()).join(', ')})`:''}, qualche esercizio sopra il livello e una combinazione da calcolare a scacchiera ferma.</p>
+    <section class="cardx"><h2>Sessione di sola tattica</h2><p>Lo stesso allenatore della sessione di oggi, solo con gli esercizi sulla scacchiera: prima i ripassi, poi le tue debolezze tattiche, la difesa dell’avversario e la mossa evidente che non funziona, poi molti esercizi sui tuoi temi più deboli${wk[0]?` (ora: ${wk.slice(0,3).map(x=>(TACTIC_NAMES[x.t]||x.t).toLowerCase()).join(', ')})`:''}, qualche esercizio sopra il livello e una combinazione da calcolare a scacchiera ferma.</p>
       <div class="lenpick"><button type="button" data-act="tac-sess:15">Breve<small>15 minuti</small></button><button type="button" class="alt" data-act="tac-sess:30">Intensa<small>30 minuti</small></button><button type="button" class="alt" data-act="tac-sess:45">Lunga<small>45 minuti</small></button></div></section>
     <section class="cardx"><h2>Metodo Woodpecker</h2>${wpCard}</section>
     <section class="cardx"><h2>Temi</h2><small style="color:var(--fg-3)">Dal più debole. Stelle: 1 = 60% giusti, 2 = 75% su 18 prove, 3 = 85% su 30 prove in meno di 30 s.</small>
@@ -3269,36 +3304,33 @@ function ring(v, max, label){ const f=Math.max(0,Math.min(1,v/max)); return `<di
 function skillBars(s, keys){ const now=Date.now(), tg=beltTargets(BELTS[beltIndex(s)].id), pc=v=>Math.max(0,Math.min(100,(v-200)/1600*100));
   return keys.map(k=>{ const st=s.model?.[k], e=estimate(st,now), n=st?.n||0;
     return `<div class="skbar"><span>${SKILL_NAME[k]}</span><span style="color:var(--fg-3)">${n?`${e.mu} <small>±${2*e.rd}</small>`:'da misurare'}</span><div class="range"><i style="left:${pc(e.lo)}%;width:${Math.max(2,pc(e.hi)-pc(e.lo))}%"></i><s style="left:${pc(tg[k]??1000)}%"></s>${n?`<u style="left:${pc(e.mu)}%"></u>`:''}</div></div>`; }).join(''); }
+function durPick(s){ const m=s.todayMin||20; return `<div class="durpick" role="group" aria-label="Minuti a disposizione">${DURATIONS.map(n=>`<button type="button" data-act="today-min:${n}" aria-pressed="${m===n}">${n} min</button>`).join('')}</div>`; }
 function homeHTML(){
-  const s=tstats(), now=Date.now(), today=todayCount(s,now), st=streak(s,now), belt=BELTS[beltIndex(s)];
-  let plan=[]; try{ plan=sessionPlan(s.sessLen||'media'); }catch(e){ console.warn(e); }
-  const tg=beltTargets(belt.id);
-  const weakest=Object.keys(SKILL_NAME).map(k=>({k, p:needScore(s.model?.[k], tg[k]??1000, now)})).sort((a,b)=>b.p-a.p).slice(0,4).map(x=>x.k);
+  const s=tstats(), now=Date.now(), today=todayCount(s,now), belt=BELTS[beltIndex(s)];
   const ge=gameErrors().val.filter(e=>e.kind!=='gthreat'), causes={}; for(const e of ge) causes[e.cause]=(causes[e.cause]||0)+1;
   const topC=Object.entries(causes).sort((a,b)=>b[1]-a[1])[0];
-  const rd=repDue(s), wp=s.wp;
+  const rd=repDue(s);
   const tn=s.tourney&&daysBetween(iso(now),s.tourney.date)>=0?daysBetween(iso(now),s.tourney.date):null;
-  const why=plan.filter(x=>x.why).slice(0,3);
   const dk=dayKey(now), lv=levelOf(s.xp||0), xpT=(s.xpDay||{})[dk]||0;
-  const dueN=Object.values(s.cards||{}).filter(c=>c.reps>0&&c.due<=now&&!c.id.startsWith('R:')).length;
-  const iG=s.intGoal||100, iT=intToday(s);
-  const ms_=missions({today, goal:DAILY_GOAL, tacToday:s.tacDay===dk, due:dueN, wpToday:(s.wpDay||{})[dk]||0, intGoal:iG, intToday:iT.n});
-  const mAct={int:INT?'int-go':'int-start', goal:`train-sess:${s.sessLen||'media'}`, tac:'tac-sess:15', rev:'tac-sess:15', wp:wp?.set?.length?'wp-go':'wp-new:30'};
-  const mDone=ms_.filter(m=>m.done).length;
+  const iG=s.intGoal||100, iT=intToday(s), rs=storedSess(), min=s.todayMin||20;
+  let prev=[]; try{ prev=todayPreview(s); }catch(e){ console.warn(e); }
   return `<div class="pg">
-    <section class="hero">
+    ${rs&&!SESS?`<section class="cardx resume"><h2>Sessione interrotta</h2><p>Eri all’esercizio ${rs.i+1} di ${rs.plan.length}. Quello che hai già fatto è salvato.</p><div class="act"><button class="btn2" type="button" data-act="today-resume">Riprendi</button><button class="btn2 alt" type="button" data-act="today-drop">Lascia stare</button></div></section>`:''}
+    <section class="hero todayc">
       <div class="lvrow"><div class="lvbadge"><small>liv.</small>${lv.lv}</div><div class="lvinfo"><b>${esc(belt.n)}${fireChip(s)}</b><div class="xpbar"><i style="width:${Math.round(lv.into/lv.need*100)}%"></i></div><small>${lv.into}/${lv.need} punti al livello ${lv.lv+1}${xpT?` · oggi +${xpT}`:''}</small></div>${ring(today, DAILY_GOAL, `${Math.min(today,DAILY_GOAL)}/${DAILY_GOAL}`)}</div>
-      <button type="button" class="cta" data-act="${INT?'int-go':'int-start'}"><span><b>${INT?'Continua l’intensivo':'Allenamento intensivo'}</b><small>${INT?`${INT.n} puzzle in questa serie`:`Puzzle continui su tutti i temi · oggi ${iT.n}/${iG}`}</small></span><span class="go">›</span></button>
+      <h2 class="todayh">Sessione di oggi</h2>
+      <ul class="plist">${prev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      ${durPick(s)}
+      <button type="button" class="cta" data-act="today-go"><span><b>Inizia · ${min} minuti</b><small>Puoi fermarti quando vuoi: ogni esercizio è salvato subito.</small></span><span class="go">›</span></button>
       ${weekLine(s)}
       ${leagueLine(s)}
-      ${questCard(s)}
-      ${progCard(s)}
     </section>
-    <section class="cardx"><h2>Sessione guidata <small class="h2s">tattica, calcolo, finali, aperture</small></h2>
-      <div class="lenpick">${Object.entries(LENGTHS).map(([k,v])=>`<button type="button" data-act="train-sess:${k}" class="${(s.sessLen||'media')===k?'':'alt'}">${v.n}<small>${v.min} minuti</small></button>`).join('')}</div></section>
+    ${w5Card(s)}
+    ${missionCard(s)}
+    ${weekGoalCard(s)}
     <div class="grid2">
-      <button type="button" class="tile" data-nav-go="maestro"><span class="kick">Il mio maestro</span><b>${ge.length?`${ge.length} errori spiegati dalle tue partite`:'Analizza una tua partita'}</b><small>${topC?`Causa più frequente: ${CAUSE_NAMES[topC[0]].toLowerCase()} (${topC[1]}).`:'Ogni errore diventa una spiegazione, una lezione ed esercizi.'}</small></button>
-      <button type="button" class="tile" data-nav-go="progress"><span class="kick">Progressi</span><b>${weakest[0]?`Da curare: ${esc(SKILL_NAME[weakest[0]].toLowerCase())}`:'Le tue competenze'}</b><small>Stime con incertezza, temi tattici, settimana.</small></button>
+      <button type="button" class="tile" data-act="${INT?'int-go':'int-start'}"><span class="kick">Intensivo</span><b>${INT?'Continua l’intensivo':'Puzzle continui'}</b><small>${INT?`${INT.n} puzzle in questa serie`:`Tutti i temi, difficoltà all’85% · oggi ${iT.n}/${iG}`}</small></button>
+      <button type="button" class="tile" data-nav-go="maestro"><span class="kick">Il mio maestro</span><b>${ge.length?`${ge.length} errori spiegati dalle tue partite`:'Analizza una tua partita'}</b><small>${topC?`Causa più frequente: ${CAUSE_NAMES[topC[0]].toLowerCase()} (${topC[1]}).`:'Ogni errore diventa una spiegazione ed esercizi, collegati alle tue debolezze.'}</small></button>
       <button type="button" class="tile" data-act="rep-drill"><span class="kick">Repertorio</span><b>${rd.due?`${rd.due} posizioni da ripassare`:rd.fresh?`${rd.fresh} posizioni nuove`:'Repertorio in ordine'}</b><small>${esc(rd.names)}</small></button>
       ${tn!=null?`<button type="button" class="tile" data-act="train-tourney"><span class="kick">Torneo</span><b>${tn===0?'Oggi si gioca!':`Tra ${tn} giorni`}</b><small>Apri il programma di oggi.</small></button>`:`<button type="button" class="tile" data-act="games-classic"><span class="kick">Partita lenta</span><b>Simulatore 60+30 / 90+30</b><small>Senza aiuti, con i tempi di ogni mossa da studiare dopo.</small></button>`}
     </div></div>`;
@@ -3315,6 +3347,103 @@ function gamesHTML(){
     </div>
     <div class="cardx"><h2>Storico</h2>${lib.length?`<div class="list2">${lib.slice(0,30).map((g,k)=>`<button type="button" class="lrow" data-act="games-open:${k}"><span><b>${esc(g.label||'Partita')}</b><small>${g.when?new Date(g.when).toLocaleDateString('it-IT'):''}</small></span><span class="go">›</span></button>`).join('')}</div>`:'<p>Nessuna partita analizzata. Le partite che analizzi compaiono qui.</p>'}</div></div>`;
 }
+/* ===== 3.9: l'allenatore personale (src/train/today.js) ===== */
+function belt5(s){ return beltTargets(BELTS[beltIndex(s)].id); }
+function weak5(s, now=Date.now()){ try{ return topWeak(s, now, belt5(s)); }catch(e){ console.warn(e); return []; } }
+function taskBump(s, k, n=1){ const dk=dayKey(Date.now()), d=s.taskDay?.day===dk?{...s.taskDay}:{day:dk, c:{}}; d.c={...d.c, [k]:(d.c[k]||0)+n}; s.taskDay=d; }
+function taskCounts(s){ return s.taskDay?.day===dayKey(Date.now())?(s.taskDay.c||{}):{}; }
+function weekMinutes(s, now=Date.now()){ const ws=new Date(now); ws.setHours(0,0,0,0); ws.setDate(ws.getDate()-((ws.getDay()+6)%7)); const t0=ws.getTime(), tm=s.time||{};
+  const sum=(a,b)=>{ let m=0; for(let d=a; d<b; d+=864e5) m+=(tm[dayKey(d+12*3600e3)]||0); return Math.round(m/60000); };
+  return {cur:sum(t0, t0+7*864e5), past:[1,2,3,4].map(w=>sum(t0-w*7*864e5, t0-(w-1)*7*864e5))}; }
+/** Tentazioni: scacchi e catture di pezzi (non pedoni) diversi dalla soluzione. Sui puzzle Lichess verificati le altre mosse valgono molto meno. */
+function temptations(it){ try{ const g=new Chess(it.fen), acc=new Set([it.moves[0], ...(it.accept||[])]);
+  return g.moves({verbose:true}).filter(m=>!acc.has(m.from+m.to+(m.promotion||''))&&(/[+#]/.test(m.san)||(m.captured&&'nbrq'.includes(m.captured)))).map(m=>m.from+m.to+(m.promotion||'')); }catch{ return []; } }
+async function pickTacBy(test, target){
+  const P_=await tacticPool(), s=tstats(), seen=new Set([...(s.seen||[]), ...Object.keys(s.cards||{})]);
+  const near=P_.all.filter(x=>x.id.startsWith('A')&&!seen.has(x.id)&&Math.abs((x.d||900)-target)<=250);
+  const src=near.length>=30?near:P_.all.filter(x=>x.id.startsWith('A')&&!seen.has(x.id));
+  for(let k=0;k<400&&src.length;k++){ const it=src[Math.floor(Math.random()*src.length)]; if(test(it)){ s.seen=[...(s.seen||[]), it.id].slice(-5000); saveStats(s); return it; } }
+  return null; }
+async function startTrap(extra={}){ const it=await pickTacBy(x=>temptations(x).length>0, extra.target??tacMu()-100); if(!it) return false; tacItem(it, {...extra, trap:true, trapMoves:temptations(it), cogK:'trap'}); return true; }
+async function startDefense(extra={}){ const it=await pickTacBy(x=>x.moves.length>=3, extra.target??tacMu()-150); if(!it) return false; tacItem(it, {...extra, predict:true, cogK:'def'}); return true; }
+async function predictMove(from,to,promotion){
+  const fen=T.c.fen(), sol=T.p.moves[T.idx]; let mv; try{ mv=new Chess(fen).move({from,to,promotion}); }catch{ return renderBoard(false); }
+  const u=mv.from+mv.to+(mv.promotion||''), myT=T; T.state='wait'; T.mark={sq:to,cls:u===sol?'best':'good'}; renderBoard(false); renderPanel();
+  let ok=u===sol, alt=false;
+  if(!ok && await ensureEngine() && T===myT){ const j=await judgePly(fen,u); ok=!!j?.ok; alt=ok; }
+  if(T!==myT) return;
+  const s=tstats(); s.defLog=[...(s.defLog||[]), {t:Date.now(), ok}].slice(-400); taskBump(s,'defense'); saveStats(s);
+  T.predN=(T.predN||0)+1; T.predOk=(T.predOk||0)+(ok?1:0); if(SESS) SESS.pred=[(SESS.pred?.[0]||0)+(ok?1:0),(SESS.pred?.[1]||0)+1];
+  const ss=uciToSan(fen,sol), ys=mv.san;
+  T.predMsg = u===sol?`<b>✓ Difesa prevista:</b> ${fig(ss)}.`:alt?`<b>≈ ${fig(ys)}</b> regge quanto ${fig(ss)}: previsione accettata. Il puzzle continua con ${fig(ss)}.`:`<b>✗ L’avversario risponde ${fig(ss)}</b>, non ${fig(ys)}: è la sua difesa migliore. Calcola sempre la risposta più fastidiosa, non quella che speri.`;
+  const r=T.c.move(uciObj(sol)); T.idx++; T.lastMv=r; T.mark=null; T.state='play'; sound(r); renderBoard(true); renderPanel();
+}
+/* Sessione di oggi: un solo generatore. Si salva a ogni esercizio: chiudere l'app non fa perdere nulla. */
+function saveSess(){ try{ if(SESS&&SESS.today) localStorage.setItem('sess', JSON.stringify({...SESS, i:Math.max(0,SESS.i-1), saved:Date.now()})); }catch{} }
+function storedSess(){ try{ const x=JSON.parse(localStorage.getItem('sess')||'null'); return x&&Date.now()-x.saved<12*3600e3&&x.i<x.plan.length?x:null; }catch{ return null; } }
+function clearSess(){ try{ localStorage.removeItem('sess'); }catch{} }
+function resumeSess(){ const x=storedSess(); if(!x) return navTo('home'); flushPending(); stopTrain(); SESS={...x}; delete SESS.saved; nextSessionItem(); }
+function recentAcc(s, now=Date.now()){ const a=(s.alog||[]).filter(x=>x.t>=now-14*864e5).slice(-30); return {acc:a.length?a.filter(x=>x.ok).length/a.length:null, n:a.length}; }
+async function buildToday(min, opt={}){
+  const P_=await tacticPool(), s=tstats(), now=Date.now(); if(syncGame(s)) saveStats(s); cogRefresh();
+  const due=Object.values(s.cards||{}).filter(c=>c.reps>0&&c.due<=now&&!c.id.startsWith('R:')).sort((a,b)=>retrievability(a,now)-retrievability(b,now));
+  const ge=gameErrors().val.filter(e=>!s.cards?.[e.id]).sort((a,b)=>b.when-a.when);
+  const topics=Object.keys(P_.by).filter(t=>P_.by[t].length>=3), wk=weakTopics(s.tstat||{}, topics).map(x=>x.t), ra=recentAcc(s, now), weak=weak5(s, now);
+  let plan=todayPlan({minutes:min, mu:tacMu(), due:due.length, gameN:ge.length, weak, acc:ra.acc, recentN:ra.n, topics, weakTopics:wk.slice(0,4), tacOnly:!!opt.tacOnly});
+  let k=0, g=0; for(const it of plan){ if(it.type==='review') it.cardId=due[k++]?.id; if(it.type==='game'){ const e=ge[g++]; if(e){ it.type=e.kind==='gthreat'?'gthreat':'game'; it.item=e; it.why=e.kind==='gthreat'?`Dalla tua partita ${e.label}: dopo ${e.played} l’avversario aveva una risposta forte. Trovala tu`:`Dalla tua partita ${e.label}, mossa ${e.n}: avevi giocato ${e.played}`; } } }
+  plan=plan.filter(it=>(it.type!=='review'||it.cardId)&&(it.type!=='game'||it.item));
+  // test e verifiche delle debolezze (esercizi alla difficoltà di partenza): subito dopo i ripassi
+  const fixed=wdItems(s.wd, s.tp, now, 4).filter(x=>x.fixed).slice(0, Math.max(4, Math.round(min/3))).map(x=>({...x, min:1.4, wk:'t:'+x.wd}));
+  const r=plan.filter(y=>y.type==='review').length; plan.splice(r, 0, ...fixed);
+  return plan; }
+async function startToday(min, opt={}){
+  flushPending(); stopTrain(); const s=tstats(); min=Math.max(5, Math.min(90, +min||s.todayMin||20)); if(!opt.tacOnly){ s.todayMin=min; saveStats(s); }
+  const plan=await buildToday(min, opt);
+  SESS={plan, i:0, results:[], len:min>=40?'lunga':min>=20?'media':'breve', min, at:Date.now(), before:JSON.parse(JSON.stringify(s.model||{})), tac:true, today:true, tacOnly:!!opt.tacOnly, weakAtStart:weak5(s).map(w=>({id:w.id, name:w.name, v:w.level.v}))};
+  nextSessionItem(); }
+function todayPreview(s){
+  const now=Date.now(), due=Object.values(s.cards||{}).filter(c=>c.reps>0&&c.due<=now&&!c.id.startsWith('R:')).length, w=weak5(s, now), ge=gameErrors().val.filter(e=>!s.cards?.[e.id]).length, min=s.todayMin||20;
+  const parts=[]; if(due) parts.push(`${Math.min(due, Math.max(1,Math.floor(min*0.2/1.2)))} ripassi in scadenza`); if(w.length) parts.push(`debolezze: ${w.slice(0,3).map(x=>x.name.toLowerCase()).join(', ')}`); else parts.push('temi misti alla tua difficoltà');
+  if(ge&&min>=17) parts.push('errori delle tue partite'); if(min>=8) parts.push('difesa dell’avversario'); if(min>=10) parts.push('la mossa evidente'); if(min>=25) parts.push('calcolo profondo'); if(min>=40) parts.push('una pausa a metà');
+  return parts; }
+const W5_ST={sospetta:'Sospetta', confermata:'Confermata', allenamento:'In allenamento', test:'Test', verifica:'Verifica', ricaduta:'Ricaduta', 'in apprendimento':'Sotto obiettivo', 'da verificare':'Da verificare', 'in regressione':'In regressione', 'da valutare':'Da misurare'};
+const W5_CLS={sospetta:'', allenamento:'app', test:'ver', verifica:'ver', ricaduta:'reg', 'in regressione':'reg', 'in apprendimento':'app', 'da verificare':'ver'};
+function w5Card(s, full){ const w=weak5(s), h=s.w5h||{};
+  return `<section class="cardx w5"><h2>Le tue 5 debolezze <small class="h2s">${w.length?`${w.length} ${w.length===1?'trovata':'trovate'}`:'nessuna per ora'}</small></h2>
+    ${w.length?`<div class="list2">${w.map((x,i)=>{ const hs=(h[x.id]||[]).map(z=>z[1]); return `<div class="lrow w5r"><span><b>${i+1}. ${esc(x.name)} <span class="chip ${W5_CLS[x.state]||''}">${esc(W5_ST[x.state]||x.state)}</span></b>
+      <span class="lvb" title="Livello"><i style="width:${x.level.v??0}%"></i></span>
+      <small>${esc(x.level.txt)}</small>${full?`<small><b>Obiettivo:</b> ${esc(x.goal)}</small><small><b>Verifica:</b> ${esc(x.verify)}</small>${x.why?`<small class="muted">${esc(x.why)}</small>`:''}${hs.length>=2?`<small>Cronologia del livello: ${spark(hs.slice(-30).map(v=>v/100))}</small>`:''}`:`<small>${esc(x.goal)}</small>`}</span></div>`; }).join('')}</div>`
+      :'<p>Servono un po’ di esercizi: le debolezze compaiono solo quando i dati le confermano (un tema nettamente sotto la tua media, un tipo di errore che si ripete, una competenza sotto l’obiettivo della cintura).</p>'}
+    ${w.length?`<div class="act">${full?'':'<button class="btn2 alt" type="button" data-act="cogn-open">Dettagli e cronologia ›</button>'}</div>`:''}</section>`; }
+function missionData(s){ const now=Date.now(), dk=dayKey(now), t0=new Date(now).setHours(0,0,0,0), today=(s.alog||[]).filter(a=>a.t>=t0);
+  const cl=(s.calcLog||[]).filter(c=>c.t>=t0), c=taskCounts(s), dueN=Object.values(s.cards||{}).filter(x=>x.reps>0&&x.due<=now&&!x.id.startsWith('R:')).length+(s.qd?.day===dk?(s.qd.rev||0):0);
+  return {weak:weak5(s, now), today, calcToday:cl.length, calcGood:cl.filter(x=>calcComposite(x)>=0.7).length, defToday:c.defense||0, trapOk:(s.trapLog||[]).filter(x=>x.t>=t0&&x.ok).length, revToday:today.filter(a=>a.k==='rev'||a.k==='sib').length, due:dueN, counts:{...c, tactic:today.length}, minutes:s.todayMin||20}; }
+function missionCard(s){ const ms=missionsToday(missionData(s)), done=ms.filter(m=>m.done).length;
+  return `<section class="qcard"><div class="ph"><span class="kick">Missioni di oggi · sulle tue debolezze</span><span class="pcount">${done}/${ms.length}</span></div>
+    ${ms.map(x=>`<button type="button" class="qrow${x.done?' done':''}" data-act="${x.act}"><span><b>${esc(x.n)}</b><span class="qbar"><i style="width:${Math.round(Math.min(1,x.v/x.of)*100)}%"></i></span></span><em>${x.done?'✓':x.v+'/'+x.of}</em><small>+${x.xp}</small></button>`).join('')}
+    ${done===ms.length?'<div class="note2">Missioni fatte. Se hai ancora voglia, la sessione di oggi continua a lavorare sulle stesse debolezze; altrimenti va benissimo fermarsi.</div>':''}</section>`; }
+function weekGoalCard(s){ const wm=weekMinutes(s), g=weekGoals({pastWeeks:wm.past, minWeek:wm.cur, weak:weak5(s)});
+  return `<section class="cardx wkg"><h2>Obiettivi della settimana</h2>${g.map(x=>{ const f=x.prog!=null?x.prog:Math.min(1,x.v/x.of); return `<div class="qrow"><span><b>${esc(x.n)}</b><span class="qbar"><i style="width:${Math.round(f*100)}%"></i></span><small class="muted">${esc(x.why)}</small></span><em>${x.prog!=null?Math.round(f*100)+'%':x.v+'/'+x.of}</em></div>`; }).join('')}
+    <small class="muted">Saltare un giorno non toglie niente: gli obiettivi sono settimanali e si adattano a quanto ti alleni davvero.</small></section>`; }
+function missionsCheck(s){ const dk=dayKey(Date.now()), md=s.md?.day===dk?{...s.md}:{day:dk, done:[]}, out=[];
+  for(const m of missionsToday(missionData(s))) if(m.done&&!md.done.includes(m.id)){ md.done=[...md.done, m.id]; gainXp(s, m.xp); out.push(`✓ Missione: ${m.n} (+${m.xp})`); }
+  s.md=md; return out; }
+function procCard(s){ const now=Date.now(), alog=s.alog||[], mix=errMix(alog, now), rr=repeatRate(alog, now), ct=calcTime(alog, now), da=logAcc(s.defLog, now), ta=logAcc(s.trapLog, now), cons=consolidated(s.tp, now), pc=v=>v==null?'–':Math.round(v*100)+'%';
+  const mx=Math.max(1,...Object.values(mix.by));
+  return `<section class="cardx"><h2>Come pensi: i tipi di errore <small class="h2s">ultimi 60 giorni · ${mix.n} esercizi</small></h2>
+    ${mix.err?`<div class="ecat">${Object.entries(ERR_CATS).map(([k,n])=>`<div><span>${esc(n)}</span><b>${mix.by[k]}</b><i style="width:${Math.round(mix.by[k]/mx*100)}%"></i><details><summary>Come lo riconosco</summary><small>${esc(ERR_RULES[k])}</small></details></div>`).join('')}</div>`:'<p>Ancora nessun errore classificato.</p>'}
+    <div class="kpis k4"><div><b>${pc(rr.v)}</b><span>Errori ripetuti</span><em>${rr.v==null?'servono 5 ripassi':`ripassi sbagliati di nuovo su ${rr.n}`}</em></div>
+      <div><b>${ct.ms?Math.round(ct.ms/1000)+' s':'–'}</b><span>Tempo di calcolo</span><em>${ct.ms?`mediana, ${ct.n} combinazioni risolte`:'servono 5 combinazioni'}</em></div>
+      <div><b>${pc(da.v)}</b><span>Difesa prevista</span><em>${da.v==null?'servono 5 previsioni':`${da.n} previsioni`}</em></div>
+      <div><b>${pc(ta.v)}</b><span>Trappole evitate</span><em>${ta.v==null?'servono 5 prove':`${ta.n} prove`}</em></div></div>
+    <p><b>Competenze consolidate</b> (acquisite con verifica a distanza): ${cons.length?cons.map(t=>esc(TACTIC_NAMES[t]||t)).join(', '):'nessuna ancora'}.</p>
+    <p class="muted">Il numero di puzzle risolti non misura la forza di gioco: contano la riuscita su posizioni nuove, la tenuta nel tempo e il trasferimento nelle tue partite.</p></section>`; }
+function msCard(s){ const now=Date.now(), wdE=Object.values(s.wd||{}), pwE=Object.values(s.pw||{}), dl=(s.calcLog||[]).slice(-10), da=logAcc(s.defLog, now, 3650);
+  let found=0; try{ found=gameOpps().filter(o=>o.found).length; }catch{}
+  const m=milestones({cons:consolidated(s.tp, now).length, wdDone:wdE.filter(w=>w.state==='superata').length, pwDone:pwE.filter(w=>w.state==='superata').length, deepGood:dl.filter(x=>calcComposite(x)>=0.8).length, defN:da.n, defAcc:da.v??0, found});
+  return `<section class="cardx"><h2>Traguardi di competenza <small class="h2s">${m.filter(x=>x.ok).length} su ${m.length}</small></h2><div class="trophies">${m.map(a=>`<div class="tro${a.ok?' got':''}"><i>${a.ok?'★':'☆'}</i><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>
+    <small class="muted">Si ottengono solo dimostrando una competenza (verifiche a distanza, partite vere), non accumulando esercizi.</small></section>`; }
+
 /* ===== 3.8: modello individuale delle competenze tattiche (src/train/cogn.js) ===== */
 function cogEligible(){ return !!(T && !T.task && T.mode!=='rush' && !T.exam && !T.lesson && !T.gameItem && T.p?.topics?.length && T.p?.moves?.length); }
 function cognRecord(ok){
@@ -3327,6 +3456,9 @@ function cognRecord(ok){
   if(!a.tp.length) return;
   const hint=!!T.usedHelp&&!ok;
   a.ft=failType({ok, hint, shown:!ok&&T.state!=='wrong'&&!T.usedHelp, sk, wrongMs:T.wrongMs??null}); a.sc=attemptScore({ok, sk, hint, tutor:!!T.tutorHint});
+  a.ec=errCategory({ok, hint, shown:!ok&&T.state!=='wrong'&&!T.usedHelp, sk, sm, wrongMs:T.wrongMs??null, forcing:!!T.wrongInfo?.forcing, hangs:!!T.wrongInfo?.hangs}); if(!a.ec) delete a.ec;
+  if(T.trap){ s.trapLog=[...(s.trapLog||[]), {t:now, ok, fell:!ok&&!!T.wrongInfo&&(T.trapMoves||[]).includes(T.wrongInfo.mv)}].slice(-400); taskBump(s,'trap'); }
+  if(SESS&&!ok&&a.ec) SESS.ec={...(SESS.ec||{}), [a.ec]:((SESS.ec||{})[a.ec]||0)+1};
   if(T.sessItem?.wd) a.wd=T.sessItem.wd;
   s.alog=logAttemptRec(s.alog, a); s.tp=themeUpdate(s.tp, a); s.tph=themeSnapshot(s.tph, s.tp, now);
   cogAfter(s, now); saveStats(s);
@@ -3335,6 +3467,8 @@ function cogAfter(s, now){
   const tr=transferNow(s), r=wdStep(s.wd, s.tp, s.alog, now, tr.miss); s.wd=r.wd;
   for(const [t,e] of r.events){ const nm=TACTIC_NAMES[t]||t; const msg={confermata:`Debolezza confermata: ${nm.toLowerCase()}. Entra nelle tue sessioni.`, 'test superato':`${nm}: test di controllo superato. Verifica fra una settimana.`, 'test non superato':`${nm}: test non superato, si continua ad allenarlo.`, superata:`${nm}: debolezza superata, verificata a distanza.`, ricaduta:`${nm}: è tornata debole, riprende l’allenamento.`}[e]; if(msg) notify(msg,'fire'); }
   if(!s.cogAt||now-s.cogAt>3600e3){ s.cogAt=now; s.cogHist=cogSnapshot(s.cogHist, cogValues(s, now, tr), now); }
+  try{ const pr=pwStep(s.pw, s.alog, now); s.pw=pr.pw; for(const [c,e] of pr.events){ const nm=ERR_CATS[c]; const msg={rilevata:`Abitudine da correggere: «${nm}». Entra nelle tue sessioni.`, 'obiettivo raggiunto':`«${nm}»: obiettivo raggiunto. Verifica fra una settimana.`, superata:`«${nm}»: superata, verificata a distanza.`, ricaduta:`«${nm}»: è tornata, si riprende ad allenarla.`}[e]; if(msg) notify(msg,'fire'); }
+    const dk=dayKey(now); if(s.w5d!==dk){ s.w5d=dk; const h={...(s.w5h||{})}; for(const w of topWeak(s, now, belt5(s))) if(w.level.v!=null) h[w.id]=[...(h[w.id]||[]).filter(z=>z[0]!==dk), [dk, w.level.v]].slice(-90); s.w5h=h; } }catch(e){ console.warn(e); }
 }
 function cogValues(s, now, tr){ const tis=tisScore(s.tp,now), ca=calcAccuracy(s.alog), pr=patternRecognition(s.alog), dc=deepCalc(s.calcLog), rt=retention(s.alog);
   return {tis:tis?.v, calc:ca?.v, pr:pr?.v, deep:dc?.v, ret:rt.ret?.v, prin:rt.prin?.v, tr:tr.enough?tr.hit:null}; }
@@ -3415,6 +3549,8 @@ function cognHTML(){
   return `<div class="pg"><div class="pg-h"><span class="kick">Modello individuale</span><h1>Profilo tattico</h1><p>Ogni esercizio aggiorna una stima per ognuno dei 24 temi, con la sua incertezza. Le stime sono sulla scala di difficoltà degli esercizi: non sono un Elo FIDE. Sotto la soglia minima di dati un indicatore non viene calcolato.</p></div>
     <div class="cgi">${ind.map(([k,v,sub,h])=>`<div><span>${esc(INDICATORS[k].n)}</span><b>${v??'–'}</b><em>${esc(sub)}</em>${h?spark(h):''}<details><summary>Definizione</summary><small>${esc(INDICATORS[k].def)}</small></details></div>`).join('')}</div>
     ${memo}
+    ${w5Card(s, true)}
+    ${procCard(s)}
     ${wdCard(s)}
     <section class="cardx"><h2>Dove si interrompe il calcolo <small class="h2s">ultimi ${Math.min(200,alog.length)} puzzle</small></h2>
       ${bp.n?`<div class="bpb">${[1,2,3,4].map(k=>`<div><i style="height:${Math.round((bp.at[k]||0)/bpMax*100)}%"></i><b>${bp.at[k]||0}</b><small>${k===4?'4ª mossa e oltre':k+'ª mossa'}</small></div>`).join('')}</div>
@@ -3439,6 +3575,7 @@ function progressPageHTML(){
   const pctx=v=>v==null?'–':Math.round(v*100)+'%';
   return `<div class="pg"><div class="pg-h"><span class="kick">Settimana dal ${new Date(r.weekStart).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}</span><h1>Rapporto settimanale</h1><button type="button" class="btn2 alt cglink" data-act="cogn-open">Profilo tattico: competenze, debolezze, trasferimento ›</button><p>Numeri presi dai tuoi esercizi e dalle tue partite. I livelli sono stime interne con incertezza, distinte da qualsiasi rating ufficiale.</p></div>
     <div class="kpis"><div><b>${r.minutes>=60?(r.minutes/60).toFixed(1).replace('.',',')+' h':r.minutes+' min'}</b><span>Allenamento</span>${d(r.minutes,r.minutesPrev,x=>x+' min')}</div><div><b>${r.exercises}</b><span>Esercizi</span>${d(r.exercises,r.exercisesPrev)}</div><div><b>${pctx(r.success)}</b><span>Riuscita sui motivi${r.attempts?` (${r.attempts})`:''}</span>${r.success!=null&&r.successPrev!=null?d(Math.round(r.success*100),Math.round(r.successPrev*100),x=>x+' punti'):''}</div></div>
+    ${msCard(s)}
     ${leagueHTML(s)}
     ${calendarHTML(s)}
     ${trophiesHTML(s)}
@@ -3452,13 +3589,14 @@ function progressPageHTML(){
       <div class="qa"><b>Come organizzo la prossima settimana?</b><span>${esc(r.answers.organize)}</span></div></section>
     <section class="cardx"><h2>Piano della prossima settimana</h2><div class="list2">${r.plan.map(x=>`<div class="lrow"><span><b>${x.day}</b><small>${esc(x.what)}</small></span></div>`).join('')}</div></section>
     <section class="cardx"><h2>Questa settimana</h2><p>${r.openings?`Posizioni di repertorio allenate: ${r.openings}.`:'Repertorio non allenato.'} ${r.acquired.length?`Competenze acquisite e verificate: ${r.acquired.join(', ').toLowerCase()}.`:''}</p></section>
-    ${progressHTML(s).replace('<div class="section">','<div class="section" style="padding:0">')}
+    <details class="more cardx"><summary>Dettaglio delle 13 competenze e ripassi</summary>${progressHTML(s).replace('<div class="section">','<div class="section" style="padding:0">')}</details>
   </div>`;
 }
 /* ===== Esercizi verificati (learn.json): usati dalla sezione Tattica ===== */
 let LEARN=null;
-async function loadLearn(){ if(LEARN) return LEARN; try{ const r=await fetch('learn.json'); LEARN=r.ok?await r.json():{}; }catch{ LEARN={}; } return LEARN; }
-loadLearn();
+let LEARN_P=null;
+async function loadLearn(){ if(LEARN) return LEARN; if(!LEARN_P) LEARN_P=(async()=>{ try{ const r=await fetch('learn.json'); LEARN=r.ok?await r.json():{}; }catch{ LEARN={}; } return LEARN; })(); return LEARN_P; }
+(window.requestIdleCallback||(f=>setTimeout(f,800)))(()=>loadLearn());
 /* ---- Struttura pedonale: domande con risposta calcolata ---- */
 const STRUCT_Q={
   isolated:{multi:true, q:c=>`Tocca tutti i pedoni isolati del ${c}`, why:'nessun pedone dello stesso colore sulle colonne vicine'},
@@ -3594,10 +3732,14 @@ function renderTrainHub(body){
       ${sm.reviews.n?`<div class="hint">I ripassi ricordati misurano quello che resta davvero nel tempo: è il dato più onesto sui tuoi progressi.</div>`:''}
       <div class="lbl">Competenze allenate (stima, non Elo ufficiale)</div>
       ${T.deltas.map(d=>{ const a=d.after, dv=d.before==null?null:a.mu-d.before; return `<div class="planrow"><span><b>${SKILL_NAME[d.k]}</b>${a.mu} (tra ${a.lo} e ${a.hi})${dv==null?'':` · ${dv>=0?'+':''}${dv} rispetto a inizio sessione`}</span></div>`; }).join('')||'<div class="hint">Nessun esercizio completato.</div>'}
+      ${Object.keys(T.ec||{}).length?`<div class="lbl">Come hai sbagliato</div>${Object.entries(T.ec).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="planrow"><span><b>${esc(ERR_CATS[k]||k)}</b>${n} ${n===1?'volta':'volte'}</span></div>`).join('')}`:''}
+      ${T.pred?`<div class="planrow"><span><b>Difesa dell’avversario prevista</b>${T.pred[0]} su ${T.pred[1]}</span></div>`:''}
+      ${T.w0?.length?`<div class="lbl">Le tue debolezze, adesso</div>${(()=>{ const now2=Date.now(), w1=weak5(tstats(), now2); return T.w0.map(a=>{ const b=w1.find(x=>x.id===a.id); return `<div class="planrow"><span><b>${esc(a.name)}</b>${b?`livello ${a.v??'–'} → ${b.level.v??'–'} · ${esc(W5_ST[b.state]||b.state)}`:'non è più fra le prime 5'}</span></div>`; }).join(''); })()}`:''}
       <div class="hint">Una sessione sposta poco la stima, ed è giusto così: conta la tendenza su settimane, non il singolo giorno.</div>
       <button class="btn-main" type="button" data-act="train-progress">Vedi i progressi</button>${back}</div>`;
     return;
   }
+  if(T?.sub==='pause'){ body.innerHTML=`<div class="section"><div class="playhead"><b>Pausa suggerita</b><span>Sei a metà della sessione. Tre minuti lontano dallo schermo (alzati, bevi un bicchiere d’acqua) aiutano a consolidare quello che hai appena fatto e a calcolare meglio dopo.</span></div><button class="btn-main" type="button" data-act="train-sess-next">Continua la sessione</button><button class="btn-ghost" type="button" data-act="train-sess-end" style="align-self:flex-start">Per oggi basta: chiudi e vedi il resoconto</button><div class="hint">Fermarti adesso non perde nulla: ogni esercizio è già salvato.</div></div>`; return; }
   if(T?.sub==='progress'){ body.innerHTML=progressHTML(s); return; }
   if(T?.sub==='profile'){
     const pr=myProfile(), back='<button class="btn-ghost" type="button" data-act="train-hub" style="align-self:flex-start">‹ Tutti gli allenamenti</button>';
@@ -3716,17 +3858,9 @@ function renderTrainHub(body){
     ${!s.levelSet&&!s.played?`<div class="lbl">Che punteggio hai? Così parto dal livello giusto</div><div class="levels">${[['Sotto 800',650],['800–1000',850],['1000–1200',1100],['1200–1500',1350],['Oltre 1500',1650]].map(([n,v])=>`<button type="button" data-act="train-level:${v}">${n}</button>`).join('')}</div>`:''}
 
     ${pathHTML}
-    ${(()=>{ let plan=[]; try{ plan=sessionPlan(s.sessLen||'media'); }catch(e){ console.warn(e); }
-      const cnt=t=>plan.filter(x=>x.type===t).length, rev=cnt('review'), gm=cnt('game')+cnt('gthreat'), ver=plan.find(x=>x.verify);
-      const sk=[...new Set(plan.filter(x=>x.skill&&!x.verify&&!['review','game','gthreat'].includes(x.type)).map(x=>SKILL_NAME[x.skill]))].slice(0,3);
-      return `<div class="smart"><h3>Allenati ora</h3><p>L’allenatore sceglie per te in base al tuo profilo. Oggi:</p><ul class="plan">
-        ${rev?`<li><b>${rev} ripass${rev===1?'o':'i'}</b> esercizi che stai per dimenticare</li>`:''}
-        ${gm?`<li><b>${gm} dalle partite</b> posizioni in cui hai sbagliato davvero</li>`:''}
-        ${sk.length?`<li><b>Punti deboli</b> ${sk.map(x=>x.toLowerCase()).join(', ')}</li>`:''}
-        <li><b>Calcolo e visualizzazione</b> varianti sul diagramma fermo</li>
-        ${ver?`<li><b>Verifica</b> ${SKILL_NAME[ver.skill].toLowerCase()}: sembra acquisita, controlliamo</li>`:''}</ul>
-        <div class="lenpick">${Object.entries(LENGTHS).map(([k,v])=>`<button type="button" data-act="train-sess:${k}" class="${(s.sessLen||'media')===k?'':'alt'}">${v.n}<small>${v.min} minuti</small></button>`).join('')}</div>
-        <button class="btn-ghost" type="button" data-act="train-progress" style="margin-top:8px;align-self:flex-start">Progressi: le 5 domande dell’allenatore ›</button></div>`; })()}
+    <div class="smart"><h3>Sessione di oggi</h3><p>L’allenatore sceglie per te in base al tuo livello, alle tue 5 debolezze, alle ultime prestazioni e al tempo che hai: ${esc(todayPreview(s).join(' · '))}.</p>
+      ${durPick(s)}<button class="btn-main" type="button" data-act="today-go">Inizia · ${s.todayMin||20} minuti</button>
+      <button class="btn-ghost" type="button" data-act="train-progress" style="margin-top:8px;align-self:flex-start">Progressi: le domande dell’allenatore ›</button></div>
     ${profileHTML()}
     <div class="growth"><div class="subh" style="margin:0">La tua crescita</div>${chart}</div>
     <div class="subh">Allenamenti liberi</div>
@@ -3745,7 +3879,7 @@ function renderTrainHub(body){
     ${card('train-skill:recall',icon('best',28),'#3d3326','Ricostruisci la posizione','De Groot: guarda 7 secondi, poi rimetti i pezzi a memoria. È ciò che distingue i maestri.')}
     ${card('train-causes',icon('mistake',28),'#4a4020','Diario degli errori',topCause(s.causes)?`Causa principale: <b>${topCause(s.causes).n.toLowerCase()}</b>`:'Annota perché sbagli: l’allenamento si adatta alla tua causa principale.')}
     </div><div class="subh">Calcolo sui diagrammi</div><div class="hint" style="margin-top:-2px">Come nei libri di calcolo: la scacchiera non si muove, la variante la giochi solo in testa. È l’allenamento che fa vedere più lontano in partita.</div><div class="tcards">
-    ${card('train-skill:think',icon('great',28),'#3d3326','Processo completo','Candidate, poi la variante, poi il giudizio sulla posizione finale. Stockfish confronta il tuo ragionamento passo per passo, non solo la mossa.')}
+    ${card('train-skill:think',icon('great',28),'#3d3326','Calcolo profondo','Candidate, minaccia avversaria, variante con le sue risposte, giudizio finale. Stockfish valuta separatamente il risultato e il processo.')}
     ${card('train-skill:line',icon('brilliant',28),'#24394d','Calcola fino in fondo',`Inserisci tutta la variante sul diagramma fermo, mosse tue e risposte. Stockfish la controlla mossa per mossa. Livello: <b>${LINE_LEVELS[s.lineSt?.lvl||0].n}</b>`)}
     ${card('train-skill:vis',icon('great',28),'#1d4f4c','Visualizza la variante',`Leggi una variante e rispondi: dov’è finito il pezzo, cosa c’è su quella casa, quella mossa è possibile? Ora: <b>${VIS_STEPS[Math.min(s.visLvl||0,VIS_STEPS.length-1)]} semimosse</b>`)}
     ${card('train-skill:pick',icon('excellent',28),'#3a4a22','Quale variante è migliore?','Due varianti dallo stesso diagramma: calcolale entrambe e scegli quella che funziona.')}
@@ -3864,7 +3998,7 @@ function act(a){
   if(a.startsWith('cause:')){ const [,id,...k]=a.split(':'); return recordCause(id,k.join(':')); }
   if(a.startsWith('enter-')) return enterAct(a);
   if(a.startsWith('play-')) return playAct(a);
-  if(a.startsWith('train-')||/^(struct-|mental-|lab-nothreat)/.test(a)) return trainAct(a);
+  if(a.startsWith('train-')||/^(struct-|mental-|lab-nothreat|today-)/.test(a)) return trainAct(a);
   if(a.startsWith('tour-')) return tourAct(a);
   if(!R) return;
   if(a==='best'||a==='solution'){
@@ -3908,7 +4042,7 @@ boardEl.addEventListener('pointerdown',e=>{
         if(T.task==='struct'&&!T.Q.multi){ T.marks=new Set([sq]); structCheck(false); } else { T.marks.has(sq)?T.marks.delete(sq):T.marks.add(sq); renderBoard(false); renderPanel(); } } } return; }
     if(T?.task==='vis'||T?.task==='pick'){ if(T.task==='vis'&&T.state==='answer'&&T.q.kind==='where'){ const sq=sqFromPoint(e.clientX,e.clientY); if(sq) visAnswer(sq); } return; }
     if(T?.task==='hawk'){ if(T.state==='tap'){ const sq=sqFromPoint(e.clientX,e.clientY); const pc=sq&&new Chess(T.q.fen).get(sq); if(pc&&pc.type!=='k'){ T.marks.has(sq)?T.marks.delete(sq):T.marks.add(sq); renderBoard(false); } } return; }
-    if(!T?.c||(T.state!=='play'&&T.state!=='guess')) return; }
+    if(!T?.c||(T.state!=='play'&&T.state!=='guess'&&T.state!=='predict')) return; }
   else if(view==='play'){ if(!P||P.over||P.c.turn()!==P.me) return; } else if(!R||view!=='review') return;
   const sq=sqFromPoint(e.clientX,e.clientY); if(!sq) return;
   if(X?.mode==='retry' && X.moves.length && X.result && !X.result.ok) return; // dopo un tentativo: usa Riprova

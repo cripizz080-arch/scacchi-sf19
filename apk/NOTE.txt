@@ -1,4 +1,4 @@
-3.8.0: profilo tattico personale su 24 temi con stima e incertezza; 4 temi nuovi (sovraccarico, mossa intermedia, sgombero, raggi X: 1.839 puzzle verificati con Stockfish 19); rilevatore delle debolezze con test e verifica a distanza; ripassi con posizioni nuove dello stesso tema; calcolo profondo valutato per parti; trasferimento dai puzzle alle partite; 8 indicatori con definizione.
+3.9.0: sessione di oggi unica e personale (10–60 minuti, pausa suggerita, si riprende dopo la chiusura); le tue 5 debolezze con livello, obiettivo e verifica; 5 tipi di errore riconosciuti; nuovi esercizi "Difesa dell’avversario" e "La mossa evidente"; calcolo profondo con minaccia e risultato separato dal processo; il Maestro collega ogni errore al tuo profilo; missioni e traguardi basati sulle competenze; tolti forziere a sorpresa, punti doppi e retrocessioni.
 
 Quale scaricare:
 - ScacchiSF19-completa.apk (78 MB): Stockfish 19 con la rete neurale grande.

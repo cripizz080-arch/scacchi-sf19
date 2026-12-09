@@ -843,3 +843,88 @@ I test verificano la correttezza e la coerenza dei calcoli, anche con allievi si
 - I temi di un'occasione in partita dipendono dal riconoscitore automatico, che conosce 18 dei 24 temi: pezzo indifeso, difesa, sovraccarico, mossa intermedia, sgombero e raggi X non vengono riconosciuti nelle partite (l'occasione conta comunque nel totale).
 - La difficoltà dei puzzle è il rating Lichess (giocatori online), non una scala universale.
 - Nessuna prova su utenti reali: le soglie andranno riviste con l'uso.
+
+## 22. Versione 3.9: l'allenatore personale
+
+Audit e piano completi: [AUDIT_3.9.md](AUDIT_3.9.md). Codice: `app/src/train/today.js` (funzioni pure), test in `tests/today.test.mjs`.
+
+### Una sola sessione di oggi
+In cima alla Home: scegli 10, 20, 30, 45 o 60 minuti e premi Inizia. Il piano tiene conto di:
+- **livello**: la difficoltà parte dalla tua stima tattica;
+- **ultime prestazioni**: sotto il 65% di riuscita negli ultimi 14 giorni gli esercizi scendono di 100 punti, sopra l'85% salgono di 50;
+- **debolezze**: circa il 45% del tempo, diviso fra le tue 5 debolezze in proporzione al loro peso;
+- **ripassi in scadenza** (fino al 20%) ed **errori delle tue partite** (fino al 12%);
+- **processo** (fino al 30%): difesa dell'avversario, la mossa evidente, calcolo profondo, minacce;
+- **tempo**: da 40 minuti in su, una pausa suggerita a metà.
+
+Ogni esercizio è salvato subito. Se chiudi l'app, la Home propone "Riprendi" per 12 ore. In Tattica la stessa sessione esiste in versione "solo tattica". Programma di oggi, Sessione guidata, Allenati ora e Tattica di oggi sono stati accorpati qui.
+
+### I cinque tipi di errore
+Sono dedotti da ciò che si vede nel tentativo, con regole fisse scritte nella pagina del profilo:
+
+| Tipo | Regola |
+|---|---|
+| Non conoscevo il motivo | prima mossa sbagliata, dopo almeno 4 s, senza lasciare nulla in presa |
+| Motivo visto, calcolo sbagliato | prima mossa giusta, poi la variante si interrompe prima dell'ultima mossa |
+| Risorsa dell'avversario trascurata | la mossa sbagliata lascia una cattura gratis o un matto |
+| Prima mossa plausibile, senza verificare | sbagliata in meno di 4 s, oppure scacco o cattura in meno di 10 s |
+| Combinazione trovata, conclusione mancata | tutto giusto tranne l'ultima mossa |
+
+I tentativi della 3.8 vengono letti con lo stesso schema, quando è possibile.
+
+### Le 5 debolezze
+Possono essere di tre tipi:
+1. **Temi**, dal rilevatore statistico della 3.8 (z ≥ 2,33).
+2. **Abitudini**: un tipo di errore che negli ultimi 60 giorni (almeno 20 esercizi) compare almeno 4 volte ed è almeno il 35% degli errori.
+   - Obiettivo: dimezzarne la frequenza nei 30 esercizi seguenti.
+   - Verifica: dopo 7 giorni, sui 20 esercizi successivi.
+   - Una debolezza invariata (20% di errori di quel tipo) passa per caso meno di 3 volte su 100 (test con simulazione).
+3. **Competenze di processo** (minacce, calcolo, visualizzazione, candidate, difesa) sotto l'obiettivo della cintura.
+
+Ognuna mostra:
+- livello e obiettivo;
+- verifica e cronologia del livello, giorno per giorno;
+- esercizi propri.
+
+Il peso nella sessione scende con il progresso, fino a un terzo. Mentre una debolezza aspetta la verifica a distanza pesa al minimo, così il lavoro si sposta sulle difficoltà nuove.
+
+### Esercizi nuovi
+- **Difesa dell'avversario**: dopo la tua mossa giusta tocca a te giocare la sua risposta, prima che la giochi Stockfish.
+  - Se coincide con il puzzle è giusta.
+  - Se è diversa, Stockfish 19 la controlla: è accettata se vale quanto quella del puzzle (al massimo 60 centesimi di differenza).
+- **La mossa evidente**: puzzle Lichess verificati in cui c'è uno scacco o una cattura di un pezzo diverso dalla soluzione. Allena l'abitudine di controllare le alternative; la consegna lo dice apertamente.
+- **Calcolo profondo** (ex Processo completo), in 5 passi: candidate, minaccia avversaria (ora sempre), variante con le risposte, valutazione, scelta.
+  - Il **risultato** (la prima mossa della tua variante è fra le migliori) e il **processo** (candidate, minaccia, variante, giudizio) sono valutati separatamente.
+
+### Maestro
+Ogni errore spiegato ha un punto 10, "Collegamento al tuo profilo": il tema della mossa giusta e il suo stato nel tuo profilo, poi il tipo di errore probabile e se è già un'abitudine da correggere, con il pulsante per allenarlo.
+
+### Motivazione senza manipolazione
+Tolto:
+- il forziere a sorpresa e i punti doppi a tempo;
+- i messaggi "fuoco perso" e "salvalo oggi" (ora si contano i giorni di allenamento nelle ultime 4 settimane);
+- la retrocessione in lega.
+
+I trofei sulle serie di giorni non sono più mostrati; quelli di attività sono in un riquadro chiuso.
+
+Nuovo:
+- **missioni** costruite sulle debolezze;
+- **obiettivi settimanali**: il tempo è la mediana delle ultime 4 settimane × 1,1, fra 60 e 420 minuti;
+- **traguardi di competenza**, che si ottengono solo dimostrando qualcosa: temi consolidati con verifica, debolezze superate, calcolo, difesa prevista, occasioni sfruttate in partita.
+
+### Misure nuove nel profilo
+- Distribuzione dei 5 tipi di errore.
+- **Errori ripetuti**: ripassi di esercizi già sbagliati, sbagliati di nuovo.
+- **Tempo di calcolo**: mediana delle combinazioni risolte con almeno 2 mosse tue.
+- Difesa prevista, trappole evitate.
+- Competenze consolidate.
+
+### Prestazioni
+`learn.json` (1,8 MB) ora si carica dopo la prima schermata. Sul telefono simulato il caricamento della pagina scende da circa 1,05 s a 0,44 s.
+
+### Limiti noti della 3.9
+- I tipi di errore sono deduzioni.
+  - Un errore lento può essere anche un calcolo sbagliato non visibile.
+  - "Risorsa trascurata" vede solo catture gratis e matti immediati.
+- Soglie e pesi (35%, metà della frequenza, 45% del tempo alle debolezze) sono scelte di progetto, non misurate su giocatori.
+- La difesa dell'avversario usa la risposta del puzzle Lichess. Le alternative di pari valore le giudica Stockfish con una ricerca breve, che può sbagliare nei casi limite.

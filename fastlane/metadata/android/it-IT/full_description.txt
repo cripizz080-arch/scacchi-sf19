@@ -3,6 +3,7 @@ Scacchi SF19 è un allenatore di scacchi che lavora come un’accademia: tanti e
 ALLENAMENTO INTENSIVO
 • Puzzle continui su 24 temi tattici: forchette, inchiodature, matti, attacchi di scoperta, sovraccarico, mossa intermedia, raggi X e altri.
 • Profilo tattico personale: stima per ogni tema, debolezze rilevate e verificate, confronto fra puzzle e partite.
+• Sessione di oggi personale: le tue 5 debolezze, 5 tipi di errore riconosciuti, previsione della difesa avversaria, calcolo profondo con risultato e processo separati.
 • La difficoltà si adatta da sola per farti risolvere circa l’85%: abbastanza difficile da farti crescere, abbastanza facile da non scoraggiarti.
 • Gli errori tornano dopo pochi puzzle e nei giorni seguenti, finché non li risolvi.
 • I temi in cui sbagli di più arrivano più spesso.
@@ -18,7 +19,7 @@ IL TUO PROGRAMMA DI OGNI GIORNO
 • Controllo delle minacce, calcolo a mente, conversione del vantaggio contro Stockfish, finali di base.
 
 MOTIVAZIONE
-• Fuoco quotidiano con scudi, missioni del giorno, forziere a sorpresa, combo, 22 trofei.
+• Missioni sulle tue debolezze, obiettivi settimanali, traguardi di competenza, lega contro te stesso. Niente premi a sorpresa né penalità per le pause.
 • Lega settimanale contro te stesso: sfidi le tue ultime 4 settimane.
 • Scacchiere nuove da sbloccare salendo di livello.
 • Un freno sano: se cali per stanchezza, l’app ti suggerisce una pausa.
