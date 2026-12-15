@@ -928,3 +928,16 @@ Nuovo:
   - "Risorsa trascurata" vede solo catture gratis e matti immediati.
 - Soglie e pesi (35%, metà della frequenza, 45% del tempo alle debolezze) sono scelte di progetto, non misurate su giocatori.
 - La difesa dell'avversario usa la risposta del puzzle Lichess. Le alternative di pari valore le giudica Stockfish con una ricerca breve, che può sbagliare nei casi limite.
+
+## 23. Versione 4.0: la nuova piattaforma
+
+La 4.0 rinnova aspetto e navigazione e aggiunge le modalità che mancavano, senza togliere nulla e con gli stessi dati salvati. Dettagli, audit e verifica in `AUDIT_4.0.md`.
+
+- **Cinque sezioni**: Home, Puzzle, Allena (percorso e repertorio), Gioca (partite e Maestro), Profilo (profilo, competenze, settimana).
+- **Sfida del giorno**: 5 puzzle fissi per la giornata: due sui tuoi temi più deboli, poi tre sempre più difficili. Senza aiuti; se salti un giorno non perdi nulla.
+- **Per difficoltà**: Facile (−250), Media (0), Difficile (+200), Estrema (+400) rispetto alla tua stima tattica.
+- **Tattica mista**: puzzle senza fine con i temi scelti a caso e mai annunciati: il riconoscimento è parte dell'esercizio.
+- **Ripeti gli errori**: solo le posizioni sbagliate la cui ripetizione è in scadenza.
+- **Gioca da qui**: dopo un puzzle giochi la posizione contro Stockfish 19 alla massima forza.
+- **Rivivi la partita**: nel Maestro, ci si ferma su ogni tuo errore e cerchi una mossa migliore prima di vedere quella giusta.
+- **Profilo**: le stime interne (con incertezza) sono separate dai rating ufficiali e online, che inserisci tu e che SF19 non modifica.

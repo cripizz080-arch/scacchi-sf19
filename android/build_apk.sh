@@ -13,7 +13,7 @@ export JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=
 # ---- file web dell'app ----
 W=$P/assets/www; rm -rf $W; mkdir -p $W/src/core $W/src/engine
 cp $S/app/chess.js $S/app/pieces.js $S/app/openings.json $S/app/stockfish-19-lite-single.js $S/app/stockfish-19-lite-single.wasm $W/
-mkdir -p $W/src/review $W/src/train $W/src/learn; cp $S/app/src/learn/*.js $W/src/learn/; cp $S/app/src/core/*.js $W/src/core/; cp $S/app/src/engine/*.js $W/src/engine/; cp $S/app/src/review/*.js $W/src/review/; cp $S/app/src/train/*.js $W/src/train/; cp $S/app/puzzles.json $S/app/drills.json $S/app/motifs.json $S/app/threats.json $S/app/calc.json $S/app/lines.json $S/app/learn.json $W/
+mkdir -p $W/fonts; cp $S/app/fonts/*.woff2 $W/fonts/; mkdir -p $W/src/review $W/src/train $W/src/learn; cp $S/app/src/learn/*.js $W/src/learn/; cp $S/app/src/core/*.js $W/src/core/; cp $S/app/src/engine/*.js $W/src/engine/; cp $S/app/src/review/*.js $W/src/review/; cp $S/app/src/train/*.js $W/src/train/; cp $S/app/puzzles.json $S/app/drills.json $S/app/motifs.json $S/app/threats.json $S/app/calc.json $S/app/lines.json $S/app/learn.json $W/
 if [ "$VARIANT" = full ]; then
   cp $S/app/stockfish-19-single.js $W/
   cat $S/app/sf19-nnue.part*.wasm > $W/stockfish-19-single.wasm

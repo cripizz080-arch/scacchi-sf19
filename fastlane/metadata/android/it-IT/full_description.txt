@@ -4,6 +4,8 @@ ALLENAMENTO INTENSIVO
 • Puzzle continui su 24 temi tattici: forchette, inchiodature, matti, attacchi di scoperta, sovraccarico, mossa intermedia, raggi X e altri.
 • Profilo tattico personale: stima per ogni tema, debolezze rilevate e verificate, confronto fra puzzle e partite.
 • Sessione di oggi personale: le tue 5 debolezze, 5 tipi di errore riconosciuti, previsione della difesa avversaria, calcolo profondo con risultato e processo separati.
+• Puzzle come piattaforma: Sfida del giorno personalizzata, Tactical Rush, Sopravvivenza, Arena del calcolo, Caccia alle debolezze, Tattica mista, Ripeti gli errori, per difficoltà e per tema; dopo ogni puzzle puoi giocare la posizione contro Stockfish 19.
+• Maestro: «Rivivi la partita» si ferma sui tuoi momenti critici e ti chiede una mossa migliore. Profilo con evoluzione, record e rating ufficiali separati dalle stime interne.
 • La difficoltà si adatta da sola per farti risolvere circa l’85%: abbastanza difficile da farti crescere, abbastanza facile da non scoraggiarti.
 • Gli errori tornano dopo pochi puzzle e nei giorni seguenti, finché non li risolvi.
 • I temi in cui sbagli di più arrivano più spesso.

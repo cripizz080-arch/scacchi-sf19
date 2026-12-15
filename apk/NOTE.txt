@@ -1,4 +1,4 @@
-3.9.0: sessione di oggi unica e personale (10–60 minuti, pausa suggerita, si riprende dopo la chiusura); le tue 5 debolezze con livello, obiettivo e verifica; 5 tipi di errore riconosciuti; nuovi esercizi "Difesa dell’avversario" e "La mossa evidente"; calcolo profondo con minaccia e risultato separato dal processo; il Maestro collega ogni errore al tuo profilo; missioni e traguardi basati sulle competenze; tolti forziere a sorpresa, punti doppi e retrocessioni.
+4.0.0: nuova identità visiva (onice e ottone, font inclusi, scacchiera Ardesia); navigazione a 5 sezioni (Home, Puzzle, Allena, Gioca, Profilo); Home che cambia con i tuoi progressi; hub Puzzle con Sfida del giorno, Tactical Rush, Sopravvivenza, Arena del calcolo, Caccia alle debolezze, Tattica mista, Ripeti gli errori, puzzle per difficoltà e per tema; "Gioca da qui" dopo ogni puzzle contro Stockfish 19; Maestro: Rivivi la partita fermandoti nei momenti critici; nuovo Profilo con evoluzione, record e rating ufficiali separati dalle stime interne; avvio più rapido.
 
 Quale scaricare:
 - ScacchiSF19-completa.apk (78 MB): Stockfish 19 con la rete neurale grande.
