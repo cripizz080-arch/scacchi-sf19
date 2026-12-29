@@ -1,6 +1,14 @@
-4.0.0: nuova identità visiva (onice e ottone, font inclusi, scacchiera Ardesia); navigazione a 5 sezioni (Home, Puzzle, Allena, Gioca, Profilo); Home che cambia con i tuoi progressi; hub Puzzle con Sfida del giorno, Tactical Rush, Sopravvivenza, Arena del calcolo, Caccia alle debolezze, Tattica mista, Ripeti gli errori, puzzle per difficoltà e per tema; "Gioca da qui" dopo ogni puzzle contro Stockfish 19; Maestro: Rivivi la partita fermandoti nei momenti critici; nuovo Profilo con evoluzione, record e rating ufficiali separati dalle stime interne; avvio più rapido.
+5.0.0 — SF19 Campo: l'app rifatta da capo.
+
+- Allenamento automatico: all'apertura parte la sessione di oggi (si può annullare o disattivare). Scegli 10, 20, 30 o 45 minuti e SF19 prepara i blocchi: riscaldamento, ripasso errori, punti deboli, calcolo alla cieca, visualizzazione, minacce e difesa, prova finale.
+- La difficoltà si regola esercizio per esercizio; gli errori tornano nel ripasso al momento giusto.
+- Nuovi esercizi: varianti alla cieca, visualizzazione, "leggi la minaccia e poi fermala".
+- Nuova grafica scura con accento lime, esercizi a tutto schermo, resoconto di fine sessione.
+- Gioca contro Stockfish 19 (400–3200, con orologio) e analizza le partite: ogni errore spiegato, con la mossa giusta, e trasformato in esercizio.
+- La versione 4.0 resta disponibile dalle impostazioni ("Versione precedente").
+
+Importante: la 5.0 si chiama "SF19 Campo" e si installa accanto alla vecchia Scacchi SF19. Per portare i progressi: nella vecchia app, Allena → Copia backup; in SF19 Campo, ingranaggio → Importa.
 
 Quale scaricare:
-- ScacchiSF19-completa.apk (78 MB): Stockfish 19 con la rete neurale grande.
-- ScacchiSF19-leggera.apk (2 MB): Stockfish 19 Lite.
-Si installa sopra la versione precedente e tiene i progressi.
+- ScacchiSF19-completa.apk (79 MB): Stockfish 19 con la rete neurale grande.
+- ScacchiSF19-leggera.apk (2,5 MB): Stockfish 19 Lite.

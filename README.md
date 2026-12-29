@@ -1,28 +1,25 @@
-# Scacchi SF19
+# Scacchi SF19 · SF19 Campo
 
-Allenamento intensivo di scacchi per Android, con Stockfish 19 sul telefono. Gratis, senza pubblicità, senza account, nessun dato raccolto.
+Campo di allenamento di scacchi automatico per Android, con Stockfish 19 sul telefono. Gratis, senza pubblicità, senza account, nessun dato raccolto.
 
 **[⬇ Scarica l’ultima versione](https://github.com/cripizz080-arch/scacchi-sf19/releases/latest)** · [Sito](https://raw.githack.com/cripizz080-arch/scacchi-sf19/gh-pages/index.html)
 
-- **Completa** (`ScacchiSF19-completa.apk`, 78 MB): Stockfish 19 con la rete neurale grande.
-- **Leggera** (`ScacchiSF19-leggera.apk`, 2 MB): Stockfish 19 Lite.
+- **Completa** (`ScacchiSF19-completa.apk`, 79 MB): Stockfish 19 con la rete neurale grande.
+- **Leggera** (`ScacchiSF19-leggera.apk`, 2,5 MB): Stockfish 19 Lite.
 
-## Cosa fa
-- Puzzle continui su 24 temi tattici (oltre 9.400 posizioni verificate), con la difficoltà che si adatta per farti risolvere circa l’85%.
-- Profilo tattico personale: stima con incertezza per ogni tema, debolezze rilevate solo quando sono statisticamente significative, poi allenate, ricontrollate con un test e verificate a distanza di una settimana; confronto fra puzzle e partite.
-- Sessione di oggi: un solo pulsante, scegli i minuti (10–60). L’allenatore mette insieme ripassi, le tue 5 debolezze (temi, abitudini di errore, competenze), la difesa dell’avversario, la mossa evidente che non funziona e il calcolo profondo. Si riprende dopo la chiusura.
-- Puzzle come piattaforma: Sfida del giorno personalizzata, Tactical Rush, Sopravvivenza, Arena del calcolo, Caccia alle debolezze, Tattica mista, Ripeti gli errori, per difficoltà e per tema; dopo ogni puzzle puoi giocare la posizione contro Stockfish 19.
-- Maestro: «Rivivi la partita» si ferma sui tuoi momenti critici e ti chiede una mossa migliore. Profilo con evoluzione, record e rating ufficiali separati dalle stime interne.
-- Gli errori tornano dopo pochi puzzle e nei giorni seguenti.
-- Sfida a tempo, Sopravvivenza, metodo Woodpecker.
-- Programma fisso da 30 o 60 minuti al giorno.
-- Il mio maestro: importa le tue partite in PGN, ogni errore spiegato e trasformato in esercizio.
-- Missioni costruite sulle tue debolezze, obiettivi settimanali che si adattano, traguardi di competenza, lega contro te stesso (senza retrocessione), pause suggerite e un freno quando cali per stanchezza. Niente premi a sorpresa né serie da salvare.
+## Cosa fa (versione 5)
+- **Sessione automatica**: all’apertura parte da sola (si può annullare o disattivare). Scegli 10, 20, 30 o 45 minuti; SF19 prepara i blocchi: riscaldamento, ripasso errori, punti deboli, calcolo alla cieca, visualizzazione, minacce e difesa, prova finale. Si riprende dopo la chiusura.
+- **Difficoltà adattiva**: livello e temi stimati con un modello tipo Elo sugli esercizi; la difficoltà si sposta esercizio per esercizio. È una stima interna, non un Elo.
+- **Ripasso a intervalli**: ogni errore torna al momento giusto finché non è risolto stabilmente.
+- **Allenamento libero**: tattica continua, calcolo alla cieca, minacce e difesa, i miei errori.
+- **Gioca** contro Stockfish 19 (400–3200, con orologio) e **Analisi** delle partite (PGN): precisione, momenti chiave, mossa giusta e spiegazione; gli errori diventano esercizi.
+- **Progressi**: andamento del livello, aree, temi, errori ripetuti, cronologia delle sessioni.
+- La versione 4.0 completa resta dentro l’app («Versione precedente» nelle impostazioni).
 
 ## Installare
 1. Scarica l’APK dal link sopra con il telefono.
 2. Aprilo; se Android lo chiede, consenti l’installazione da questa fonte. Se Play Protect avvisa che l’app è sconosciuta, tocca «Installa comunque».
-3. Gli aggiornamenti si installano sopra e tengono i tuoi progressi.
+3. La 5.0 si chiama **SF19 Campo** e si installa accanto alla vecchia Scacchi SF19. Per portare i progressi: nella vecchia app *Allena → Copia backup*, in SF19 Campo *ingranaggio → Importa*. Gli aggiornamenti successivi si installano sopra.
 
 Per ricevere gli aggiornamenti in automatico puoi usare [Obtainium](https://github.com/ImranR98/Obtainium) con l’indirizzo di questa pagina.
 

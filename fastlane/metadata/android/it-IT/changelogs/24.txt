@@ -1,0 +1,1 @@
+5.0.0: SF19 Campo, app rifatta da capo. Sessione automatica a blocchi con difficoltà adattiva, calcolo alla cieca, minacce, ripasso degli errori, nuova grafica, partite e analisi con Stockfish 19.

@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(0xff302e2b);
+        web.setBackgroundColor(0xff0A0C0F);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
         // Android 15+ disegna l'app sotto le barre di sistema: il contenitore si sposta dei margini giusti
         // (barra di stato, barra di navigazione, tastiera), così niente finisce sotto l'orologio o i tasti.
         final FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xff302e2b);
+        root.setBackgroundColor(0xff0A0C0F);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override

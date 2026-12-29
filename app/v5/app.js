@@ -1,0 +1,213 @@
+// Scacchi SF19 5 — guscio dell'app: navigazione, home, progressi, impostazioni.
+import * as C from './coach5.js';
+import { S, LS, save, savePrefs, applyPrefs, loadData, data, esc, icon, pct, toast, sheet, confirmBox } from './core.js';
+import { startSession, startFree, resumeSession, hasResume, previewPlan } from './drill.js';
+import { playHTML, playMount, analyzeHTML, analyzeMount, analyzeRequest } from './play.js';
+import { hasFull } from './engine.js';
+import { dueCards } from '../src/train/srs.js';
+
+const VERSION = '5.0.0';
+const TABS = [['train', 'Allenamento', 'target'], ['play', 'Gioca', 'swords'], ['analyze', 'Analisi', 'search'], ['progress', 'Progressi', 'chart']];
+let view = 'train';
+const main = () => document.getElementById('main');
+
+function shell() {
+  document.getElementById('app').innerHTML = `
+    <header class="top"><div class="brand"><b>SF</b>19 <span>Campo</span></div><span class="sp"></span>
+      <span class="tag acc" id="rk"></span><button class="icobtn" id="set" aria-label="Impostazioni">${icon('gear')}</button></header>
+    <main id="main"></main>
+    <nav class="nav" id="nav" aria-label="Sezioni">${TABS.map(([k, n, ic]) => `<button data-v="${k}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>`;
+  document.getElementById('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+  document.getElementById('set').onclick = settings;
+}
+export function go(v) {
+  view = v; document.body.classList.remove('focus');
+  document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const rk = C.rankOf(S.st.mu); const r = document.getElementById('rk'); if (r) r.textContent = `${Math.round(S.st.mu)} · ${rk.n}`;
+  const m = main();
+  if (v === 'train') { m.innerHTML = homeHTML(); homeMount(); }
+  else if (v === 'play') { m.innerHTML = playHTML(); playMount(); }
+  else if (v === 'analyze') { m.innerHTML = analyzeHTML(); analyzeMount(); }
+  else if (v === 'progress') { m.innerHTML = progressHTML(); progressMount(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('sf:home', () => go('train'));
+window.addEventListener('sf:nav', e => go(e.detail));
+window.addEventListener('sf:analyze', e => { analyzeRequest(e.detail); go('analyze'); });
+
+/* ================= HOME ================= */
+
+function homeHTML() {
+  const st = S.st, now = Date.now(), rk = C.rankOf(st.mu), today = st.days[C.dayKey(now)];
+  const doneToday = (st.sessions || []).some(x => C.dayKey(x.t) === C.dayKey(now) && x.done);
+  const wk = C.weekStats(st, now), streak = C.streak(st, now), res = hasResume();
+  const series = C.muSeries(st, 30), first = series.length > 1 ? series[0].mu : st.mu, gain = Math.round(st.mu - first);
+  const acc7 = (() => { const from = now - 7 * C.DAY, l = (st.log || []).filter(x => x.t >= from); return l.length ? l.filter(x => x.ok).length / l.length : null; })();
+  const D = data(), weak = D ? C.weakThemes(st, D.themes, now, 4) : [];
+  const due = dueCards(st.cards, now).length;
+  return `<div class="view">
+    ${res ? `<div class="card" style="border-color:var(--acc)"><div class="row"><span class="ico">${icon('pause')}</span><div class="grow"><b>Sessione da finire</b><div class="dim" style="font-size:13px">Blocco ${res.bi + 1} di ${res.plan.blocks.length} · ${res.res.length} esercizi fatti</div></div><button class="btn pri sm" id="resume">Riprendi</button></div></div>` : ''}
+    <section class="hero">
+      <span class="cap">${doneToday ? 'Sessione di oggi completata' : 'Sessione di oggi'}</span>
+      <h1>${doneToday ? 'Ancora un giro?' : 'Allenamento automatico'}</h1>
+      <p class="lead">${doneToday ? 'Il lavoro di oggi è fatto. Un’altra sessione si adatta a com’è andata la prima.' : 'Scegli quanto tempo hai: SF19 decide gli esercizi, regola la difficoltà e ti dice cosa migliorare.'}</p>
+      <div class="chips" id="dur" role="group" aria-label="Durata">${C.DURATIONS.map(m => `<button class="chip" data-m="${m}" aria-pressed="${S.pr.min === m}">${m} min</button>`).join('')}</div>
+      <div class="plan" id="plan"><div class="row"><span class="spin"></span><span class="dim">Preparo il programma…</span></div></div>
+      <button class="btn pri big" id="start">${icon('play')} Inizia · ${S.pr.min} minuti</button>
+    </section>
+    <div class="card">
+      <div class="lvl"><div><span class="cap">Livello</span><div class="num big">${Math.round(st.mu)}</div></div>
+        <div class="t"><b>${esc(rk.n)}</b><span class="dim" style="font-size:13px">${rk.next ? `${rk.toNext} punti a ${esc(rk.next)}` : 'Categoria massima'}</span><div class="bar" style="margin-top:8px"><i style="width:${Math.round(rk.frac * 100)}%"></i></div></div>
+        ${series.length > 1 ? `<span class="tag ${gain >= 0 ? 'acc' : 'bad'}">${gain >= 0 ? '+' : ''}${gain} in 30 g</span>` : ''}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="num">${pct(acc7)}</span><span>Precisione 7g</span></div>
+      <div class="kpi"><span class="num">${today?.n || 0}</span><span>Esercizi oggi</span></div>
+      <div class="kpi"><span class="num">${streak}</span><span>Giorni di fila</span></div>
+      <div class="kpi"><span class="num">${wk.sessions}</span><span>Sessioni sett.</span></div>
+    </div>
+    <div class="card"><div class="head"><h2>Dove migliorare</h2><button class="btn sm ghost" data-go="progress">Tutto ${icon('right', 's')}</button></div>
+      <div class="weak">${weak.length ? weak.map(w => { const x = w.x; const v = x ? Math.round(x.mu) : null; const fr = x ? Math.max(.06, Math.min(1, (x.mu - 400) / 1800)) : .06; return `<div class="wrow"><b>${esc(C.themeName(w.t))}</b><span class="num">${x && x.n >= 3 ? v : '<span class="tag">nuovo</span>'}</span><div class="bar"><i style="width:${Math.round(fr * 100)}%;background:${x && x.n >= 3 && x.mu < st.mu - 80 ? 'var(--warn)' : 'var(--acc)'}"></i></div></div>`; }).join('') : '<p class="dim">Dopo la prima sessione qui compaiono i temi su cui lavorare.</p>'}</div>
+    </div>
+    <div><span class="cap">Allenamento libero</span></div>
+    <div class="free">
+      <button class="fbtn" data-free="tac"><span class="ico">${icon('bolt')}</span><b>Tattica continua</b><small>Senza fine, la difficoltà segue te.</small></button>
+      <button class="fbtn" data-free="calc"><span class="ico">${icon('eye')}</span><b>Calcolo alla cieca</b><small>Varianti intere senza muovere i pezzi.</small></button>
+      <button class="fbtn" data-free="threat"><span class="ico">${icon('shield')}</span><b>Minacce e difesa</b><small>Leggi la mossa avversaria, poi fermala.</small></button>
+      <button class="fbtn" data-free="review"><span class="ico">${icon('repeat')}</span><b>I miei errori</b><small>${due ? `${due} da ripassare adesso` : `${Object.keys(st.cards || {}).length} in memoria`}</small></button>
+    </div>
+  </div>`;
+}
+async function homeMount() {
+  const m = main();
+  m.querySelector('#resume')?.addEventListener('click', () => resumeSession());
+  m.querySelector('#start').onclick = () => startSession(S.pr.min);
+  m.querySelectorAll('[data-free]').forEach(b => b.onclick = () => startFree(b.dataset.free));
+  m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  m.querySelectorAll('#dur [data-m]').forEach(b => b.onclick = () => { S.pr.min = +b.dataset.m; savePrefs(); m.querySelectorAll('#dur [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); m.querySelector('#start').innerHTML = `${icon('play')} Inizia · ${S.pr.min} minuti`; drawPlan(); });
+  const hadData = !!data();
+  await drawPlan();
+  if (!hadData && view === 'train' && !document.body.classList.contains('focus')) { // i temi deboli servono i dati: si ridisegna una volta
+    const w = main().querySelector('.weak'); if (w && data()) { const tmp = document.createElement('div'); tmp.innerHTML = homeHTML(); const nw = tmp.querySelector('.weak'); if (nw) w.replaceWith(nw); }
+  }
+}
+async function drawPlan() {
+  const p = await previewPlan(S.pr.min); const el = main().querySelector('#plan'); if (!el) return;
+  el.innerHTML = p.blocks.map(b => { const i = C.BLOCKS[b.k]; const sub = b.k === 'focus' ? b.themes.map(C.themeName).join(' · ') : i.why; return `<div class="pstep"><span class="ico">${icon(i.icon, 's')}</span><span class="t"><b>${esc(i.n)}</b><small>${esc(sub)}</small></span><span class="num">${b.n}</span></div>`; }).join('');
+}
+
+/* ================= PROGRESSI ================= */
+
+function chartSVG(series) {
+  if (series.length < 2) return '<p class="empty">Il grafico compare dopo il secondo giorno di allenamento.</p>';
+  const W = 600, H = 170, pad = 22, ys = series.map(x => x.mu), lo = Math.min(...ys) - 30, hi = Math.max(...ys) + 30;
+  const X = i => pad + i * (W - 2 * pad) / (series.length - 1), Y = v => H - pad - (v - lo) / (hi - lo) * (H - 2 * pad);
+  const pts = series.map((x, i) => `${X(i).toFixed(1)},${Y(x.mu).toFixed(1)}`).join(' ');
+  const grid = [lo + 30, (lo + hi) / 2, hi - 30].map(v => `<line x1="${pad}" x2="${W - pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262D37" stroke-dasharray="3 5"/><text x="${W - pad}" y="${Y(v) - 4}" fill="#6D7885" font-size="11" text-anchor="end" font-family="Barlow Condensed">${Math.round(v)}</text>`).join('');
+  const last = series[series.length - 1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Andamento del livello">
+    <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C8F031" stop-opacity=".28"/><stop offset="1" stop-color="#C8F031" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<polygon points="${X(0)},${H - pad} ${pts} ${X(series.length - 1)},${H - pad}" fill="url(#cg)"/>
+    <polyline points="${pts}" fill="none" stroke="#C8F031" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${X(series.length - 1)}" cy="${Y(last.mu)}" r="4" fill="#C8F031"/></svg>
+    <div class="row" style="justify-content:space-between"><span class="dim" style="font-size:12px">${series[0].k.split('-').reverse().slice(0, 2).join('/')}</span><span class="dim" style="font-size:12px">oggi</span></div>`;
+}
+function progressHTML() {
+  const st = S.st, now = Date.now(), rk = C.rankOf(st.mu), areas = C.areaStats(st, now, 30), rr = C.repeatRate(st, now);
+  const total = st.n || 0, ses = st.sessions || [];
+  const D = data(), tthemes = D ? D.themes : C.ORDER;
+  const open = new Set(C.openThemes(st, tthemes));
+  const all = [...C.ORDER.filter(t => tthemes.includes(t)), 'calc', 'vis', 'threat', 'save', ...(st.th.partite ? ['partite'] : [])];
+  const shown = all.filter(t => st.th[t] || open.has(t) || !C.THEME[t] || ['calc', 'vis', 'threat', 'save', 'partite'].includes(t)), locked = all.length - shown.length;
+  const tiles = shown.map(t => {
+    const x = st.th[t], ok = x && x.n >= 3, acc = x && x.n ? x.ok / x.n : null;
+    const col = !ok ? 'var(--fg3)' : x.mu >= st.mu + 50 ? 'var(--acc)' : x.mu >= st.mu - 80 ? 'var(--info)' : 'var(--warn)';
+    return `<div class="th ${ok ? '' : 'new'}"><b>${esc(C.themeName(t))}</b><div class="row"><span class="num" style="color:${col}">${ok ? Math.round(x.mu) : '–'}</span><span class="dim" style="font-size:12px">${x ? `${x.n} es · ${pct(acc)}` : open.has(t) || !C.THEME[t] ? 'da provare' : 'si apre più avanti'}</span></div><div class="bar"><i style="width:${ok ? Math.round(Math.max(.05, Math.min(1, (x.mu - 400) / 1800)) * 100) : 0}%;background:${col}"></i></div></div>`;
+  }).join('');
+  return `<div class="view">
+    <div class="card"><div class="head"><div><span class="cap">Livello di allenamento</span><div class="row" style="align-items:flex-end;gap:12px"><span class="num" style="font-size:56px;line-height:.9">${Math.round(st.mu)}</span><span class="tag acc">${esc(rk.n)}</span></div></div></div>
+      ${chartSVG(C.muSeries(st, 90))}
+      <p class="note">Stima interna di SF19 calcolata sugli esercizi (vittorie e sconfitte contro esercizi di difficoltà nota). Non è un Elo FIDE né un punteggio online.</p></div>
+    <div class="kpis">
+      <div class="kpi"><span class="num">${total}</span><span>Esercizi</span></div>
+      <div class="kpi"><span class="num">${ses.length}</span><span>Sessioni</span></div>
+      <div class="kpi"><span class="num">${rr == null ? '–' : pct(rr)}</span><span>Ripetuti</span></div>
+      <div class="kpi"><span class="num">${Object.keys(st.cards || {}).length}</span><span>In ripasso</span></div>
+    </div>
+    <div class="card"><h2>Aree · ultimi 30 giorni</h2>
+      ${Object.keys(C.BLOCKS).map(k => { const a = areas[k]; const acc = a ? a.ok / a.n : null; return `<div class="wrow"><b>${esc(C.BLOCKS[k].n)}</b><span class="num">${a ? pct(acc) : '–'}</span><div class="bar"><i style="width:${acc == null ? 0 : Math.round(acc * 100)}%;background:${acc == null ? 'transparent' : acc >= .75 ? 'var(--acc)' : acc >= .5 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div>`; }).join('')}
+    </div>
+    <div class="card"><div class="head"><h2>Temi</h2><span class="dim" style="font-size:12px"><span style="color:var(--acc)">●</span> forte <span style="color:var(--info)">●</span> in linea <span style="color:var(--warn)">●</span> da migliorare</span></div><div class="themes">${tiles}</div>${locked ? `<p class="note">Altri ${locked} temi si aprono man mano che consolidi quelli di base.</p>` : ''}</div>
+    <div class="card"><h2>Categorie</h2><div class="list">${C.RANKS.map((r, i) => `<div class="li"><span class="num" style="width:56px;color:${i === rk.i ? 'var(--acc)' : 'var(--fg3)'}">${r.min || '–'}</span><span class="t"><b style="${i === rk.i ? 'color:var(--acc)' : i > rk.i ? 'color:var(--fg3)' : ''}">${esc(r.n)}</b></span>${i < rk.i ? icon('check', 's') : i === rk.i ? '<span class="tag acc">ora</span>' : ''}</div>`).join('')}</div>
+      <p class="note">Nomi ispirati alle categorie italiane per dare un’idea dei traguardi: sono soglie interne di SF19, non titoli.</p></div>
+    <div class="card"><h2>Ultime sessioni</h2>${ses.length ? `<div class="list">${ses.slice(-10).reverse().map(x => `<div class="li"><span class="ico">${icon(x.done ? 'check' : 'pause')}</span><span class="t"><b>${new Date(x.t).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })} · ${x.min ? x.min + ' min' : 'libero'}</b><small>${x.ok}/${x.n} giusti${x.focus?.length ? ' · ' + esc(x.focus.map(C.themeName).join(', ')) : ''}</small></span><span class="num" style="font-size:20px;color:${x.mu1 >= x.mu0 ? 'var(--acc)' : 'var(--bad)'}">${x.mu1 >= x.mu0 ? '+' : ''}${x.mu1 - x.mu0}</span></div>`).join('')}</div>` : '<p class="empty">Nessuna sessione ancora.</p>'}</div>
+  </div>`;
+}
+function progressMount() { if (!data()) loadData().then(() => { if (view === 'progress' && !document.body.classList.contains('focus')) go('progress'); }); }
+
+/* ================= IMPOSTAZIONI ================= */
+
+async function settings() {
+  const p = S.pr, full = await hasFull().catch(() => false);
+  sheet(`<div class="row"><h2 class="grow">Impostazioni</h2><button class="icobtn" data-close aria-label="Chiudi">${icon('x')}</button></div>
+    <div class="setrow"><div class="t"><b>Avvio automatico</b><small>All’apertura parte la sessione di oggi (puoi annullare).</small></div><label class="switch"><input type="checkbox" id="s-auto" ${p.auto ? 'checked' : ''}><i></i></label></div>
+    <div class="setrow"><div class="t"><b>Suoni</b></div><label class="switch"><input type="checkbox" id="s-snd" ${p.sound ? 'checked' : ''}><i></i></label></div>
+    <div class="setrow"><div class="t"><b>Coordinate sulla scacchiera</b></div><label class="switch"><input type="checkbox" id="s-co" ${p.coords ? 'checked' : ''}><i></i></label></div>
+    <div><span class="cap">Scacchiera</span><div class="swatches" style="margin-top:8px">${[['torneo', '#EEEED2', '#769656'], ['grafite', '#D9DFE5', '#74859A'], ['legno', '#F0D9B5', '#B58863'], ['notte', '#9DA9B5', '#3E4B59']].map(([k, l, d]) => `<button data-b="${k}" aria-pressed="${p.board === k}" aria-label="${k}"><i style="background:${l}"></i><i style="background:${d}"></i><i style="background:${d}"></i><i style="background:${l}"></i></button>`).join('')}</div></div>
+    <div><span class="cap">Motore</span><div class="seg" style="margin-top:8px" id="s-eng"><button data-e="lite" aria-pressed="${p.engine !== 'full'}">Stockfish 19 Lite</button><button data-e="full" aria-pressed="${p.engine === 'full'}">Completo</button></div>
+      <p class="note" style="margin-top:6px">${full ? 'Il motore completo è già nel dispositivo.' : 'Il completo è più forte nelle analisi: sul sito va scaricato una volta (99 MB).'} Gli esercizi funzionano anche senza motore.</p></div>
+    <div class="sep"></div>
+    <div><span class="cap">I tuoi dati</span><p class="note" style="margin:6px 0 8px">Restano solo su questo dispositivo. Esportali per tenerne una copia o spostarli. Importa accetta anche i backup della versione 4.</p>
+      <div class="acts"><button class="btn sm" id="s-exp">Esporta</button><button class="btn sm" id="s-imp">Importa</button></div><textarea id="s-txt" hidden aria-label="Dati"></textarea></div>
+    <a class="btn sm ghost" href="classic.html" style="text-decoration:none">Versione precedente (4.0) con tutte le vecchie funzioni ${icon('right', 's')}</a>
+    <button class="btn sm ghost" id="s-reset" style="color:var(--bad)">Azzera i progressi dell’allenamento</button>
+    <p class="note">Scacchi SF19 ${VERSION} · Stockfish 19 (GPLv3) · esercizi da Lichess (CC0) verificati con Stockfish.</p>`, (pan, close) => {
+    pan.querySelector('[data-close]').onclick = close;
+    const sw = (id, k) => pan.querySelector(id).onchange = e => { S.pr[k] = e.target.checked; savePrefs(); };
+    sw('#s-auto', 'auto'); sw('#s-snd', 'sound'); sw('#s-co', 'coords');
+    pan.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { S.pr.board = b.dataset.b; savePrefs(); pan.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    pan.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { S.pr.engine = b.dataset.e; S.pr.engineSet = true; savePrefs(); pan.querySelectorAll('[data-e]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    const ta = pan.querySelector('#s-txt');
+    pan.querySelector('#s-exp').onclick = () => { ta.hidden = false; ta.value = JSON.stringify({ app: 'sf19', v: VERSION, pro5: S.st, prefs: S.pr, games5: LS.get('games5') || [] }); ta.select(); try { navigator.clipboard?.writeText(ta.value); toast('Dati copiati: incollali dove vuoi conservarli'); } catch { } };
+    pan.querySelector('#s-imp').onclick = () => {
+      if (ta.hidden) { ta.hidden = false; ta.value = ''; ta.placeholder = 'Incolla qui i dati esportati e premi di nuovo Importa'; ta.focus(); return; }
+      try {
+        const d = JSON.parse(ta.value.trim());
+        if (d.app === 'sf19' && d.pro5?.v) { S.st = d.pro5; if (d.games5) LS.set('games5', d.games5); }
+        else if (d.app === 'scacchi-sf19' && d.train) { LS.set('train', d.train); if (d.prefs) LS.set('prefs', d.prefs); if (d.games) LS.set('games', d.games); S.st = C.migrate(d.train, Date.now()); } // backup della 4.0
+        else throw 0;
+        save(); toast('Dati importati'); close(); go(view);
+      } catch { toast('Testo non valido'); }
+    };
+    pan.querySelector('#s-reset').onclick = async () => { close(); if (await confirmBox('Azzerare i progressi?', 'Livello, temi, ripassi e cronologia dell’allenamento verranno cancellati. Le partite salvate restano.', 'Azzera', 'Annulla')) { S.st = C.newState(); save(); LS.del('pro5sess'); toast('Progressi azzerati'); go(view); } };
+  });
+  // le modifiche alla scacchiera si vedono subito; le altre alla prossima schermata
+}
+
+/* ================= AVVIO ================= */
+
+function autostart() {
+  const now = Date.now();
+  const doneToday = (S.st.sessions || []).some(x => C.dayKey(x.t) === C.dayKey(now));
+  if (!S.pr.auto || doneToday || hasResume() || /[?&]noauto/.test(location.search)) return;
+  let n = 5;
+  const d = document.createElement('div'); d.className = 'auto'; d.setAttribute('role', 'dialog');
+  d.innerHTML = `<span class="cap">Sessione di oggi · ${S.pr.min} minuti</span><span class="num" id="an">${n}</span><p>Si parte da solo. SF19 ha già preparato gli esercizi in base ai tuoi ultimi risultati.</p>
+    <div class="acts" style="width:min(360px,100%)"><button class="btn" id="ano">Non ora</button><button class="btn pri" id="ago">${icon('play', 's')} Parti subito</button></div>
+    <button class="btn sm ghost" id="aoff">Non avviare più da solo</button>`;
+  document.body.appendChild(d);
+  const t = setInterval(() => { n--; const e = d.querySelector('#an'); if (e) e.textContent = n; if (n <= 0) fire(); }, 1000);
+  const stop = () => { clearInterval(t); d.remove(); };
+  const fire = () => { stop(); startSession(S.pr.min); };
+  d.querySelector('#ago').onclick = fire;
+  d.querySelector('#ano').onclick = stop;
+  d.querySelector('#aoff').onclick = () => { S.pr.auto = false; savePrefs(); stop(); toast('Avvio automatico disattivato (si riattiva dalle impostazioni)'); };
+}
+
+async function boot() {
+  applyPrefs(); save(); shell(); go('train');
+  if (!S.pr.engineSet) hasFull().then(f => { if (f && !S.pr.engineSet && S.pr.engine !== 'full') { S.pr.engine = 'full'; savePrefs(); } });
+  loadData().then(() => { if (view === 'train' && !document.body.classList.contains('focus')) { const w = main().querySelector('.weak'); if (w) { const tmp = document.createElement('div'); tmp.innerHTML = homeHTML(); const nw = tmp.querySelector('.weak'); if (nw) w.replaceWith(nw); } } });
+  setTimeout(autostart, 400);
+}
+boot();
