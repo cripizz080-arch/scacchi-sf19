@@ -1,0 +1,1 @@
+Laboratorio pattern: 8 nuovi tipi di esercizio verificati con Stockfish 19 (condizioni necessarie, funziona o no, differenza minima, candidate a confronto, prospettiva avversaria, strutture, memoria). Fiducia dichiarata prima della risposta, 12 misure nei Progressi, matrice delle debolezze.

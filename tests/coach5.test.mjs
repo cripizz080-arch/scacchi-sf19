@@ -29,9 +29,11 @@ test('programma: ripasso solo se ci sono errori in scadenza, il resto va ai punt
   const p = planSession(s, { min: 20, now: NOW, themes, have: { calc: true, vis: true, threat: true } });
   assert.ok(!p.blocks.some(b => b.k === 'review'));
   const f = p.blocks.find(b => b.k === 'focus');
-  assert.equal(f.n, 6 + 4);
+  assert.equal(f.n, 5 + 4);
   assert.equal(f.themes.length, 2);
   assert.deepEqual(p.blocks.map(b => b.k), ['warm', 'focus', 'calc', 'threat', 'test']);
+  const q = planSession(s, { min: 20, now: NOW, themes, have: { calc: true, vis: true, threat: true, lab: true } });
+  assert.deepEqual(q.blocks.map(b => b.k), ['warm', 'focus', 'calc', 'threat', 'lab', 'test'], 'il laboratorio entra quando i dati ci sono');
 });
 
 test('programma con errori da ripassare', () => {

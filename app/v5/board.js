@@ -78,12 +78,13 @@ export class Board {
   setMarks(m) { this.marks = { ...this.marks, ...m }; this.paintMarks(); }
   paintMarks() {
     if (!this.sqMap) return;
-    for (const d of Object.values(this.sqMap)) { d.classList.remove('last', 'sel', 'chk', 'good', 'wrong'); d.querySelector('.dot,.ring')?.remove(); }
-    const m = this.marks;
+    for (const d of Object.values(this.sqMap)) { d.classList.remove('last', 'sel', 'chk', 'good', 'wrong', 'pick'); d.querySelector('.dot,.ring')?.remove(); }
+    const m = this.marks, many = x => x ? [].concat(x) : [];
     if (m.last) for (const s of m.last) this.sqMap[s]?.classList.add('last');
     if (m.chk) this.sqMap[m.chk]?.classList.add('chk');
-    if (m.good) this.sqMap[m.good]?.classList.add('good');
-    if (m.wrong) this.sqMap[m.wrong]?.classList.add('wrong');
+    for (const s of many(m.pick)) this.sqMap[s]?.classList.add('pick');
+    for (const s of many(m.good)) this.sqMap[s]?.classList.add('good');
+    for (const s of many(m.wrong)) this.sqMap[s]?.classList.add('wrong');
     if (this.sel) {
       this.sqMap[this.sel]?.classList.add('sel');
       if (!this.hideDests) for (const t of this.selDests || []) { const d = this.sqMap[t]; if (!d) continue; const i = document.createElement('i'); i.className = this.pcs[t] ? 'ring' : 'dot'; d.appendChild(i); }
@@ -115,6 +116,7 @@ export class Board {
     if (this.locked || this.promoting) return;
     const sq = this.sqAt(e); if (!sq) return;
     e.preventDefault();
+    if (this.tapMode) { this.o.onTap?.(sq); return; } // modalità "tocca una casa" (laboratorio)
     if (this.sel && sq !== this.sel && (this.selDests || []).includes(sq)) { const f = this.sel; this.select(null); this.tryMove(f, sq); return; }
     const mine = this.o.dests && this.o.dests(sq).length;
     if (!mine) { this.select(null); return; }

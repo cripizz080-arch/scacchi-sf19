@@ -11,9 +11,10 @@ Campo di allenamento di scacchi automatico per Android, con Stockfish 19 sul tel
 - **Sessione automatica**: all’apertura parte da sola (si può annullare o disattivare). Scegli 10, 20, 30 o 45 minuti; SF19 prepara i blocchi: riscaldamento, ripasso errori, punti deboli, calcolo alla cieca, visualizzazione, minacce e difesa, prova finale. Si riprende dopo la chiusura.
 - **Difficoltà adattiva**: livello e temi stimati con un modello tipo Elo sugli esercizi; la difficoltà si sposta esercizio per esercizio. È una stima interna, non un Elo.
 - **Ripasso a intervalli**: ogni errore torna al momento giusto finché non è risolto stabilmente.
-- **Allenamento libero**: tattica continua, calcolo alla cieca, minacce e difesa, i miei errori.
+- **Laboratorio pattern** (5.1): riconosci il motivo, condizioni necessarie, funziona o no, differenza minima, candidate a confronto, prospettiva avversaria, strutture, memoria della posizione. Posizioni generate e verificate con Stockfish 19; prima della risposta si dichiara la fiducia. Basi scientifiche e limiti in [guide/RICERCA_PATTERN.md](guide/RICERCA_PATTERN.md).
+- **Allenamento libero**: tattica continua, laboratorio pattern, calcolo alla cieca, minacce e difesa, i miei errori.
 - **Gioca** contro Stockfish 19 (400–3200, con orologio) e **Analisi** delle partite (PGN): precisione, momenti chiave, mossa giusta e spiegazione; gli errori diventano esercizi.
-- **Progressi**: andamento del livello, aree, temi, errori ripetuti, cronologia delle sessioni.
+- **Progressi**: andamento del livello, 12 misure del laboratorio, calibrazione della fiducia, abitudini nelle decisioni, matrice delle debolezze, aree, temi, cronologia delle sessioni.
 - La versione 4.0 completa resta dentro l’app («Versione precedente» nelle impostazioni).
 
 ## Installare

@@ -1,3 +1,12 @@
+5.1.0 — Laboratorio pattern.
+
+- Nuovo "Laboratorio pattern", nella sessione automatica e come modalità libera. Otto tipi di esercizio: riconosci il motivo, condizioni necessarie (quale pezzo serve davvero), funziona o no, differenza minima fra due posizioni, candidate a confronto (la mossa forzante non è sempre la migliore), prospettiva avversaria, strutture di pedoni, memoria della posizione.
+- Tutte le nuove posizioni sono state generate e controllate con Stockfish 19 completo, pezzo per pezzo; nessuna è inventata.
+- Prima di vedere la risposta dici quanto sei sicuro: l'app confronta la tua fiducia con i risultati.
+- Progressi: 12 misure del laboratorio, calibrazione della fiducia, abitudini nelle decisioni (solo comportamenti osservati), matrice delle debolezze con padronanza verificata su posizioni diverse.
+- Gli errori tornano nel ripasso, a volte in una posizione diversa con lo stesso motivo.
+- Aggiornamento sopra la 5.0: i dati restano.
+
 5.0.0 — SF19 Campo: l'app rifatta da capo.
 
 - Allenamento automatico: all'apertura parte la sessione di oggi (si può annullare o disattivare). Scegli 10, 20, 30 o 45 minuti e SF19 prepara i blocchi: riscaldamento, ripasso errori, punti deboli, calcolo alla cieca, visualizzazione, minacce e difesa, prova finale.

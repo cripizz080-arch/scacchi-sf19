@@ -36,15 +36,16 @@ export const BLOCKS = {
   calc: { n: 'Calcolo alla cieca', why: 'Giochi tutta la variante senza che i pezzi si muovano.', icon: 'eye' },
   vis: { n: 'Visualizzazione', why: 'Immagini le mosse annunciate, poi trovi la migliore.', icon: 'scan' },
   threat: { n: 'Minacce e difesa', why: 'Prima capisci cosa vuole l’avversario, poi lo fermi.', icon: 'shield' },
+  lab: { n: 'Laboratorio pattern', why: 'Esercizi diversi dal solito: riconosci, confronta, trova le condizioni. Prima di vedere la risposta dici quanto sei sicuro.', icon: 'brain' },
   test: { n: 'Prova finale', why: 'Tema nascosto e un po’ sopra il tuo livello: come in partita.', icon: 'flag' },
 };
 
 export const DURATIONS = [10, 20, 30, 45];
 const PLAN = {
-  10: { warm: 3, review: 3, focus: 4, test: 3 },
-  20: { warm: 4, review: 4, focus: 6, calc: 3, threat: 3, test: 4 },
-  30: { warm: 5, review: 5, focus: 8, calc: 4, vis: 3, threat: 4, test: 5 },
-  45: { warm: 6, review: 6, focus: 10, calc: 6, vis: 4, threat: 5, test: 6 },
+  10: { warm: 3, review: 3, focus: 4, lab: 2, test: 3 },
+  20: { warm: 4, review: 4, focus: 5, calc: 3, threat: 3, lab: 3, test: 4 },
+  30: { warm: 5, review: 5, focus: 7, calc: 4, vis: 3, threat: 4, lab: 4, test: 5 },
+  45: { warm: 6, review: 6, focus: 9, calc: 5, vis: 4, threat: 5, lab: 6, test: 6 },
 };
 
 /* ---------------- Categoria (interna, non è un Elo ufficiale) ---------------- */
@@ -182,10 +183,11 @@ export function planSession(st, c) {
   let focus = weak.slice(0, 2).map(w => w.t);
   if (weak.length > 2 && focus.every(t => last.includes(t)) && weak[2].need > weak[1].need - 40) focus = [weak[0].t, weak[2].t];
   const blocks = [];
-  for (const k of ['warm', 'review', 'focus', 'calc', 'vis', 'threat', 'test']) {
+  for (const k of ['warm', 'review', 'focus', 'calc', 'vis', 'threat', 'lab', 'test']) {
     const n = base[k] || 0;
     if (!n) continue;
     if ((k === 'calc' || k === 'vis' || k === 'threat') && c.have && !c.have[k]) continue;
+    if (k === 'lab' && !c.have?.lab) continue; // il laboratorio entra solo se i suoi dati sono caricati
     blocks.push(k === 'focus' ? { k, n, themes: focus } : { k, n });
   }
   return { min, blocks, focus, total: blocks.reduce((a, b) => a + b.n, 0) };
@@ -194,7 +196,7 @@ export function planSession(st, c) {
 /** Difficoltà desiderata per un blocco, prima della regolazione in corsa. */
 export function targetFor(st, k, topic) {
   const mu = topic && st.th[topic] ? (st.th[topic].mu * 0.6 + st.mu * 0.4) : st.mu;
-  return Math.round({ warm: mu - 260, review: mu, focus: mu - 40, calc: st.mu - 150, vis: st.mu - 120, threat: st.mu - 80, test: st.mu + 80 }[k] ?? mu);
+  return Math.round({ warm: mu - 260, review: mu, focus: mu - 40, calc: st.mu - 150, lab: st.mu - 100, vis: st.mu - 120, threat: st.mu - 80, test: st.mu + 80 }[k] ?? mu);
 }
 
 /** Regolazione in corsa (scala adattiva, punta all'80% circa di riuscita). */

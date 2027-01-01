@@ -2,11 +2,12 @@
 import * as C from './coach5.js';
 import { S, LS, save, savePrefs, applyPrefs, loadData, data, esc, icon, pct, toast, sheet, confirmBox } from './core.js';
 import { startSession, startFree, resumeSession, hasResume, previewPlan } from './drill.js';
+import * as L from './lab5.js';
 import { playHTML, playMount, analyzeHTML, analyzeMount, analyzeRequest } from './play.js';
 import { hasFull } from './engine.js';
 import { dueCards } from '../src/train/srs.js';
 
-const VERSION = '5.0.0';
+const VERSION = '5.1.0';
 const TABS = [['train', 'Allenamento', 'target'], ['play', 'Gioca', 'swords'], ['analyze', 'Analisi', 'search'], ['progress', 'Progressi', 'chart']];
 let view = 'train';
 const main = () => document.getElementById('main');
@@ -74,6 +75,7 @@ function homeHTML() {
       <button class="fbtn" data-free="tac"><span class="ico">${icon('bolt')}</span><b>Tattica continua</b><small>Senza fine, la difficoltà segue te.</small></button>
       <button class="fbtn" data-free="calc"><span class="ico">${icon('eye')}</span><b>Calcolo alla cieca</b><small>Varianti intere senza muovere i pezzi.</small></button>
       <button class="fbtn" data-free="threat"><span class="ico">${icon('shield')}</span><b>Minacce e difesa</b><small>Leggi la mossa avversaria, poi fermala.</small></button>
+      <button class="fbtn wide" data-free="lab"><span class="ico">${icon('brain')}</span><b>Laboratorio pattern</b><small>Riconosci i motivi, trova le condizioni, confronta le candidate, leggi l’avversario. Prima della risposta dici quanto sei sicuro.</small></button>
       <button class="fbtn" data-free="review"><span class="ico">${icon('repeat')}</span><b>I miei errori</b><small>${due ? `${due} da ripassare adesso` : `${Object.keys(st.cards || {}).length} in memoria`}</small></button>
     </div>
   </div>`;
@@ -114,7 +116,7 @@ function chartSVG(series) {
 }
 function progressHTML() {
   const st = S.st, now = Date.now(), rk = C.rankOf(st.mu), areas = C.areaStats(st, now, 30), rr = C.repeatRate(st, now);
-  const total = st.n || 0, ses = st.sessions || [];
+  const total = (st.n || 0) + Object.values(st.lab?.cells || {}).reduce((a, c) => a + c.n, 0), ses = st.sessions || [];
   const D = data(), tthemes = D ? D.themes : C.ORDER;
   const open = new Set(C.openThemes(st, tthemes));
   const all = [...C.ORDER.filter(t => tthemes.includes(t)), 'calc', 'vis', 'threat', 'save', ...(st.th.partite ? ['partite'] : [])];
@@ -134,6 +136,7 @@ function progressHTML() {
       <div class="kpi"><span class="num">${rr == null ? '–' : pct(rr)}</span><span>Ripetuti</span></div>
       <div class="kpi"><span class="num">${Object.keys(st.cards || {}).length}</span><span>In ripasso</span></div>
     </div>
+    ${labHTML(st, now)}
     <div class="card"><h2>Aree · ultimi 30 giorni</h2>
       ${Object.keys(C.BLOCKS).map(k => { const a = areas[k]; const acc = a ? a.ok / a.n : null; return `<div class="wrow"><b>${esc(C.BLOCKS[k].n)}</b><span class="num">${a ? pct(acc) : '–'}</span><div class="bar"><i style="width:${acc == null ? 0 : Math.round(acc * 100)}%;background:${acc == null ? 'transparent' : acc >= .75 ? 'var(--acc)' : acc >= .5 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div>`; }).join('')}
     </div>
@@ -142,6 +145,29 @@ function progressHTML() {
       <p class="note">Nomi ispirati alle categorie italiane per dare un’idea dei traguardi: sono soglie interne di SF19, non titoli.</p></div>
     <div class="card"><h2>Ultime sessioni</h2>${ses.length ? `<div class="list">${ses.slice(-10).reverse().map(x => `<div class="li"><span class="ico">${icon(x.done ? 'check' : 'pause')}</span><span class="t"><b>${new Date(x.t).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })} · ${x.min ? x.min + ' min' : 'libero'}</b><small>${x.ok}/${x.n} giusti${x.focus?.length ? ' · ' + esc(x.focus.map(C.themeName).join(', ')) : ''}</small></span><span class="num" style="font-size:20px;color:${x.mu1 >= x.mu0 ? 'var(--acc)' : 'var(--bad)'}">${x.mu1 >= x.mu0 ? '+' : ''}${x.mu1 - x.mu0}</span></div>`).join('')}</div>` : '<p class="empty">Nessuna sessione ancora.</p>'}</div>
   </div>`;
+}
+/** Cruscotto del laboratorio: 12 misure, calibrazione della fiducia, abitudini, matrice delle debolezze. */
+function labHTML(st, now) {
+  const M = L.metrics(st, now), cal = L.calibration(st.lab), H = L.habits(st.lab), W = L.weakCells(st.lab, now, 8), lab = st.lab || L.newLab();
+  const fmt = m => m.v == null ? '–' : m.unit === 's' ? m.v.toFixed(1) + ' s' : pct(m.v);
+  const col = m => m.v == null || m.unit ? 'var(--fg)' : (m.low ? 1 - m.v : m.v) >= .75 ? 'var(--acc)' : (m.low ? 1 - m.v : m.v) >= .5 ? 'var(--warn)' : 'var(--bad)';
+  const tiles = M.map(m => `<div class="mt" title="${esc(m.def)}"><span class="num" style="color:${col(m)}">${fmt(m)}</span><b>${esc(m.n)}</b><small>${m.cnt ? `${m.cnt} prove` : 'nessun dato'}${m.extra ? ' · ' + esc(m.extra) : ''}</small></div>`).join('');
+  const calRows = cal.lv.map(l => `<div class="wrow"><b>${esc(l.n)}</b><span class="num">${l.acc == null ? '–' : pct(l.acc)}</span><div class="bar cal"><i style="width:${l.acc == null ? 0 : Math.round(l.acc * 100)}%"></i><u style="left:${Math.round(l.p * 100)}%"></u></div></div>`).join('');
+  const habs = H.filter(h => h.cnt > 0).map(h => `<div class="li"><span class="ico" style="${h.flag ? 'color:var(--warn)' : h.cnt < 8 ? 'color:var(--fg3)' : ''}">${icon(h.flag ? 'target' : h.cnt < 8 ? 'clock' : 'check')}</span><span class="t"><b>${esc(h.n)}</b><small>${esc(h.d)}</small></span><span class="num" style="font-size:18px">${h.r == null ? '–' : pct(h.r)}<small class="dim" style="font-size:11px;display:block;text-align:right">${h.cnt < 8 ? 'pochi casi' : h.cnt + ' casi'}</small></span></div>`).join('');
+  const SN = { nuovo: 'nuovo', 'in corso': 'in corso', consolidato: 'consolidato', 'da verificare': 'da verificare' };
+  const pName = p => p.startsWith('struct:') ? L.STRUCT[p.slice(7)] || p : p === 'cand' ? 'candidate' : p === 'threat' ? 'minacce' : p === 'mem' ? 'memoria' : C.themeName(p);
+  const cells = W.map(x => `<div class="li"><span class="t"><b>${esc(pName(x.pattern))}</b><small>${esc(L.SKILLS[x.skill] || x.skill)} · ${x.c.n} esercizi · ${x.m.n || 0} posizioni diverse</small></span><span class="tag ${x.m.s === 'consolidato' ? 'acc' : x.m.s === 'da verificare' ? 'warn' : ''}">${esc(SN[x.m.s] || x.m.s)}</span></div>`).join('');
+  const fs = (b) => b.n ? `${pct(b.ok / b.n)} su ${b.n}` : '–';
+  return `<div class="card"><div class="head"><h2>Laboratorio pattern</h2><span class="dim" style="font-size:12px">ultimi 30 giorni</span></div>
+    <div class="mts">${tiles}</div>
+    <p class="note">Tutte queste sono misure: conteggi diretti delle tue risposte. I livelli per tema più sotto sono invece stime del modello. La velocità non è l’obiettivo principale.</p>
+    <details class="more"><summary>Come si calcola ogni misura</summary><ul>${M.map(m => `<li><b>${esc(m.n)}</b>: ${esc(m.def)}</li>`).join('')}</ul></details>
+  </div>
+  <div class="card"><h2>Fiducia e risposte</h2>${cal.n ? `${calRows}<p class="note">La barra è la percentuale di risposte giuste; il segno verticale è quanto dovrebbe essere se la fiducia fosse ben calibrata. ${cal.over > 0.05 ? 'Per ora tendi a sentirti più sicuro di quanto risulti.' : cal.over < -0.05 ? 'Per ora risolvi più di quanto credi.' : 'Per ora la tua fiducia corrisponde ai risultati.'}</p>` : '<p class="empty">Nel laboratorio, prima di vedere la risposta, dici quanto sei sicuro: qui vedrai se la tua fiducia corrisponde ai risultati.</p>'}
+    <div class="wrow"><b>D’istinto (10 s)</b><span class="num" style="font-size:16px">${fs(lab.fast)}</span></div><div class="wrow"><b>Con calma</b><span class="num" style="font-size:16px">${fs(lab.slow)}</span></div>
+  </div>
+  <div class="card"><h2>Abitudini nelle decisioni</h2>${habs ? `<div class="list">${habs}</div><p class="note">Comportamenti osservati negli esercizi, non giudizi sulla persona. Un segnale compare solo dopo almeno 8 casi.</p>` : '<p class="empty">Servono alcuni esercizi del laboratorio per vedere le prime tendenze.</p>'}</div>
+  ${cells ? `<div class="card"><h2>Matrice delle debolezze</h2><div class="list">${cells}</div><p class="note">Un motivo è “consolidato” solo dopo almeno 4 posizioni diverse, in almeno 2 giorni, con l’80% di risposte giuste. Se passano 3 settimane o sbagli, torna “da verificare”.</p></div>` : ''}`;
 }
 function progressMount() { if (!data()) loadData().then(() => { if (view === 'progress' && !document.body.classList.contains('focus')) go('progress'); }); }
 

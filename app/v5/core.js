@@ -31,7 +31,7 @@ const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0))
 export function loadData() {
   if (DATA) return Promise.resolve(DATA);
   return DATA_P ||= (async () => {
-    const [learn, thr, lines, calc, drills] = await Promise.all(['learn.json', 'threats.json', 'lines.json', 'calc.json', 'drills.json'].map(j));
+    const [learn, thr, lines, calc, drills, lab] = await Promise.all(['learn.json', 'threats.json', 'lines.json', 'calc.json', 'drills.json', 'lab.json'].map(j));
     const all = new Map(), by = {};
     for (const [t, list] of Object.entries(learn?.tactic || {})) {
       if (!C.THEME[t]) continue;
@@ -47,7 +47,14 @@ export function loadData() {
     const blind = (lines || []).map(x => ({ id: 'L' + hash(x.fen + x.line.join('')), fen: x.fen, line: x.line, plies: x.plies, d: x.d || (650 + x.plies * 110), topics: ['calc'], kind: 'blind' }));
     const vis = (calc || []).map(x => ({ ...x, d: x.d || x.rating, topics: ['vis'], kind: 'vis' }));
     for (const l of [save, threat, blind, vis]) for (const x of l) all.set(x.id, x);
-    DATA = { all, by, save, threat, blind, vis, themes: Object.keys(by) };
+    // laboratorio pattern: posizioni verificate offline con Stockfish 19 (lab.json) e dati già presenti
+    const struct = [];
+    for (const [type, list] of Object.entries(learn?.structure || {})) {
+      if (!['isolated', 'doubled', 'backward', 'passed', 'outpost', 'worst'].includes(type)) continue;
+      for (const x of list) if (Array.isArray(x.answer)) struct.push({ id: 'S:' + type + ':' + hash(x.fen + x.color), fen: x.fen, color: x.color, answer: x.answer, type, d: 900 + (x.answer.length > 1 ? 150 : 0) + (type === 'worst' || type === 'outpost' || type === 'backward' ? 200 : 0), kind: 'struct' });
+    }
+    const L = { cond: (lab?.cond || []).map(x => ({ ...x, kind: 'cond' })), cand: (lab?.cand || []).map(x => ({ ...x, kind: 'cand' })), struct };
+    DATA = { all, by, save, threat, blind, vis, lab: L, themes: Object.keys(by) };
     return DATA;
   })();
 }
@@ -82,6 +89,8 @@ const P = {
   bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
   flip: '<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>',
   left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>', first: '<path d="M18 18l-6-6 6-6M7 6v12"/>', last: '<path d="M6 18l6-6-6-6M17 6v12"/>',
+  right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
   brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

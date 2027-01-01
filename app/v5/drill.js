@@ -5,12 +5,14 @@ import * as C from './coach5.js';
 import { S, LS, save, loadData, data, itSan, esc, icon, pct, sound, confirmBox, toast } from './core.js';
 import { TACTIC_THEORY } from '../src/train/tactics.js';
 import { dueCards } from '../src/train/srs.js';
+import * as Lab from './lab.js';
+import * as L from './lab5.js';
 
 let SES = null, PZ = null, board = null, tickT = 0, nextT = 0;
 const main = () => document.getElementById('main');
 const goHome = () => window.dispatchEvent(new CustomEvent('sf:home'));
 const now = () => Date.now();
-const MODE_N = { tac: 'Tattica continua', calc: 'Calcolo alla cieca', threat: 'Minacce e difesa', review: 'I miei errori' };
+const MODE_N = { tac: 'Tattica continua', calc: 'Calcolo alla cieca', threat: 'Minacce e difesa', review: 'I miei errori', lab: 'Laboratorio pattern' };
 
 /* ---------------- avvio ---------------- */
 
@@ -20,7 +22,7 @@ export function hasResume() {
 }
 export async function previewPlan(min) {
   const D = await loadData();
-  return C.planSession(S.st, { min, now: now(), themes: D.themes, have: { calc: D.blind.length > 0, vis: D.vis.length > 0, threat: D.threat.length > 0 } });
+  return C.planSession(S.st, { min, now: now(), themes: D.themes, have: { calc: D.blind.length > 0, vis: D.vis.length > 0, threat: D.threat.length > 0, lab: D.lab.cond.length > 0 } });
 }
 export async function startSession(min) {
   const plan = await previewPlan(min);
@@ -33,15 +35,15 @@ export async function resumeSession() {
   SES = { ...x, t0: now() - (x.elapsed || 0) };
   enter(); inter();
 }
-export async function startFree(mode) {
+export async function startFree(mode, labKind = null) {
   await loadData();
-  const k = { tac: 'test', calc: 'calc', threat: 'threat', review: 'review' }[mode];
+  const k = { tac: 'test', calc: 'calc', threat: 'threat', review: 'review', lab: 'lab' }[mode];
   if (mode === 'review' && !Object.keys(S.st.cards || {}).length) { toast('Nessun errore da ripassare: ottimo!'); return; }
-  SES = { mode: 'free', free: mode, plan: { min: 0, blocks: [{ k, n: Infinity }], focus: [] }, bi: 0, ii: 0, res: [], off: {}, mu0: S.st.mu, t0: now(), used: [], fi: 0 };
+  SES = { mode: 'free', free: mode, labKind, plan: { min: 0, blocks: [{ k, n: Infinity }], focus: [] }, bi: 0, ii: 0, res: [], off: {}, mu0: S.st.mu, t0: now(), used: [], fi: 0 };
   enter(); next();
 }
 function enter() { document.body.classList.add('focus'); window.scrollTo(0, 0); clearInterval(tickT); tickT = setInterval(tick, 500); }
-function leave() { document.body.classList.remove('focus'); clearInterval(tickT); clearTimeout(nextT); SES = null; PZ = null; board = null; }
+function leave() { PZ?.unmount?.(); document.body.classList.remove('focus'); clearInterval(tickT); clearTimeout(nextT); SES = null; PZ = null; board = null; }
 function persist() {
   if (!SES || SES.mode !== 'plan') return;
   LS.set('pro5sess', { mode: 'plan', plan: SES.plan, bi: SES.bi, ii: SES.ii, res: SES.res, off: SES.off, mu0: SES.mu0, used: SES.used.slice(-200), fi: SES.fi, elapsed: now() - SES.t0, saved: now() });
@@ -78,7 +80,10 @@ async function choose() {
   if (b.k === 'review') {
     const due = dueCards(st.cards, now()).filter(c => !used.has(c.id));
     const list = due.length ? due : (SES.mode === 'free' ? Object.values(st.cards).filter(c => !used.has(c.id)).sort((a, b) => a.due - b.due) : []);
-    for (const c of list) { it = c.src ? { ...c.src, id: c.id } : D.all.get(c.id); if (it) { topic = c.topic || it.topics?.[0]; break; } }
+    for (const c of list) {
+      if (c.src?.kind === 'lab') { it = Lab.variant({ ...c.src, id: c.id }, D, st, used); topic = 'lab'; break; }
+      it = c.src ? { ...c.src, id: c.id } : D.all.get(c.id); if (it) { topic = c.topic || it.topics?.[0]; break; }
+    }
     if (!it) { // niente più da ripassare: si passa a un esercizio del tema più debole
       const w = C.weakThemes(st, D.themes, now(), 1)[0]?.t || D.themes[0];
       it = pickFrom(D.by[w], C.targetFor(st, 'focus', w)); topic = w;
@@ -98,6 +103,16 @@ async function choose() {
     it = C.pick(list, C.targetFor(st, 'calc'), st.seen, Math.random, used); topic = 'calc';
   } else if (b.k === 'vis') {
     it = pickFrom(D.vis, C.targetFor(st, 'vis')); topic = 'vis';
+  } else if (b.k === 'lab') {
+    // interleaving: mai lo stesso tipo di esercizio due volte di fila
+    const hv = Lab.have(D);
+    const last = SES.labLast;
+    for (let k = 0; k < 6 && !it; k++) {
+      const av = { ...hv }; if (last && !SES.labKind) av[last] = false;
+      const kind = L.planKinds(st, 1, av, Math.random, SES.labKind)[0] || 'fp';
+      it = Lab.build(kind, D, st, used, off);
+    }
+    if (it) SES.labLast = it.lk; topic = 'lab';
   } else if (b.k === 'threat') {
     const useThreat = SES.ii % 3 !== 2 || !D.save.length;
     it = pickFrom(useThreat ? D.threat : D.save, C.targetFor(st, 'threat')); topic = useThreat ? 'threat' : 'save';
@@ -127,6 +142,7 @@ function segsHTML() {
 }
 
 function render(it, topic, b) {
+  if (it.kind === 'lab') return renderLab(it, b);
   const g = new Chess(it.kind === 'vis' ? it.fen : it.fen);
   const me = it.kind === 'threat' ? (g.turn() === 'w' ? 'b' : 'w') : g.turn();
   PZ = { it, topic, b, g, me, i: 0, t0: now(), hint: false, over: false, phase: 'main', threatOk: null };
@@ -331,8 +347,33 @@ function solved(kind = true) {
   setActs([['right', 'Avanti', advance]]);
   nextT = setTimeout(advance, PZ.it.kind === 'blind' ? 2400 : 1300);
 }
+function renderLab(it, b) {
+  PZ = { it, topic: 'lab', b, g: new Chess(it.fen), me: 'w', i: 0, t0: now(), hint: false, over: false, phase: 'lab' };
+  main().innerHTML = `<div class="drill">
+    <div class="dhead"><button class="x" data-exit aria-label="Esci">${icon('x')}</button>${segsHTML()}<span class="timer" id="tmr">0:00</span></div>
+    <div class="bwrap"><div id="bd"></div></div>
+    <div class="task"><div class="tbox" id="tbox"></div><div id="fb"></div><div class="acts" id="acts"></div></div></div>`;
+  main().querySelector('[data-exit]').onclick = quit;
+  board = new Board(document.getElementById('bd'), { onMove: () => {}, dests: () => [], coords: S.pr.coords });
+  // risposte d'istinto (10 secondi) ogni tanto, per confrontare intuito e ragionamento: mai nei ripassi
+  SES.labN = (SES.labN || 0) + 1;
+  const fast = ['fp', 'works', 'cand'].includes(it.lk) && SES.labN % 4 === 0 && b.k !== 'review';
+  PZ.unmount = Lab.mount(it, { board, tbox: $('#tbox'), fb: $('#fb'), setActs, fast, done: r => doneLab(r) });
+}
+function doneLab(r) {
+  const { it, b } = PZ; PZ.over = true;
+  S.st = L.record(S.st, { kind: it.lk, pattern: it.pattern, id: it.id, cardId: it.variantOf || null, d: it.d, ok: r.ok, part: r.part, ms: r.ms, conf: r.conf, fast: r.fast, chosen: r.chosen, truth: r.truth, said: r.said, tempted: r.tempted, src: it.orig || it }, now(), S.st.mu);
+  save();
+  SES.res.push({ k: b.k, ok: r.ok, ms: r.ms, topic: null, lab: it.lk, id: it.id, dmu: 0 });
+  SES.off[b.k] = C.adjust(SES.off[b.k] || 0, r.ok, false);
+  SES.ii++; persist();
+  setActs([['right', SES.mode === 'free' ? 'Prossimo' : 'Avanti', advance]]);
+}
 function done(ok) {
   const { it, topic, b, hint: h } = PZ, ms = now() - PZ.t0;
+  // abitudini osservate negli esercizi classici
+  if (it.kind === 'line' && it.moves.length >= 3) S.st = L.observe(S.st, { type: 'line', len: it.moves.length, ok, failAt: PZ.i });
+  if (it.kind === 'threat') S.st = L.observe(S.st, { type: 'threat', seeOk: PZ.threatOk });
   const exp = C.expectedFor(it);
   const before = S.st.mu;
   S.st = C.record(S.st, { id: it.id, topic, d: it.d || S.st.mu, ok, ms, hint: h, exp, block: b.k, src: it.src ? it : null }, now());
@@ -341,7 +382,7 @@ function done(ok) {
   SES.off[b.k] = C.adjust(SES.off[b.k] || 0, ok, ok && ms < exp * 0.6);
   SES.ii++; persist();
 }
-function advance() { clearTimeout(nextT); next(); }
+function advance() { clearTimeout(nextT); PZ?.unmount?.(); next(); }
 function replay() {
   if (!PZ) return;
   const { it } = PZ, g = new Chess(it.kind === 'vis' ? it.fen : it.fen);
@@ -409,4 +450,4 @@ function report(sum, complete) {
 }
 
 // per le prove automatiche: stato dell'esercizio corrente (sola lettura)
-window.__sf19 = { pz: () => PZ && { kind: PZ.it.kind, it: PZ.it, i: PZ.i, phase: PZ.phase, me: PZ.me, over: PZ.over, fen: PZ.g.fen() }, ses: () => SES && { bi: SES.bi, ii: SES.ii, n: SES.res.length } };
+window.__sf19 = { pz: () => PZ && { kind: PZ.it.kind, it: PZ.it, i: PZ.i, phase: PZ.phase, me: PZ.me, over: PZ.over, fen: PZ.g.fen() }, ses: () => SES && { bi: SES.bi, ii: SES.ii, n: SES.res.length }, lab: k => startFree('lab', k), tn: t => C.themeName(t) };

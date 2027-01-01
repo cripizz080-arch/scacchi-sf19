@@ -270,3 +270,25 @@ body.focus main{padding:0}
 .empty{text-align:center;padding:26px 10px;color:var(--fg3)}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--acc);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---- Laboratorio pattern ---- */
+.fbtn.wide{grid-column:1/-1;min-height:0}
+.board .sq.pick::after{content:"";position:absolute;inset:0;background:rgba(69,200,240,.55)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:var(--r2);background:var(--s2);border:1px solid var(--line);text-align:left;font-weight:600;font-size:15px;color:var(--fg)}
+.opt[aria-pressed=true]{border-color:var(--info);background:rgba(69,200,240,.12)}
+.opt .i{width:18px;height:18px}
+.dotc{width:12px;height:12px;border-radius:50%;flex:none}
+.confq{margin:4px 0 -4px;color:var(--info)}
+.acts.conf .btn{flex:1;font-size:13px;padding-left:8px;padding-right:8px}
+.seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;padding:9px;border-radius:10px;background:var(--s2);border:1px solid var(--line);font-weight:600;color:var(--fg2)}
+.seg2 button[aria-pressed=true]{background:var(--acc);color:#0A0C0F;border-color:var(--acc)}
+.lab-fb p{margin:6px 0}.lab-fb ul{margin:6px 0;padding-left:18px}.lab-fb li{margin:4px 0}
+.more{margin-top:8px;font-size:13px;color:var(--fg2)}.more summary{cursor:pointer;color:var(--fg3)}
+.calib{font-size:13px;margin-top:8px}.calib.bad{color:var(--bad)}.calib.ok{color:var(--ok)}
+.tag.warn{background:rgba(255,181,71,.15);color:var(--warn)}
+.mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mt{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--s2)}
+.mt .num{font-size:22px}.mt b{font-size:12px;line-height:1.2}.mt small{font-size:11px;color:var(--fg3)}
+.bar.cal{position:relative}.bar.cal u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+@media (max-width:360px){.mts{grid-template-columns:repeat(2,1fr)}}
