@@ -292,3 +292,32 @@ body.focus main{padding:0}
 .mt .num{font-size:22px}.mt b{font-size:12px;line-height:1.2}.mt small{font-size:11px;color:var(--fg3)}
 .bar.cal{position:relative}.bar.cal u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
 @media (max-width:360px){.mts{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== 5.2 · Partite, intelligenza, piano ===== */
+input[type=date],input.inp,select.inp{width:100%;background:var(--s2);color:var(--fg);border:1px solid var(--line2);border-radius:12px;padding:11px 12px;font:inherit;min-height:46px;color-scheme:dark}
+.gq:empty{display:none}
+.gq{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.hero.slim h1{font-size:28px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.it{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.it b{font-size:17px;overflow-wrap:anywhere}
+.it b.num{font-size:30px;line-height:1}
+.it small{color:var(--fg3);font-size:12px;line-height:1.35}
+.tog{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--fg2);cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl{display:flex;flex-direction:column;gap:4px}
+.filt{padding:12px}
+.res{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--num);font-weight:700;color:#0A0C0F;flex:none}
+.prof{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.av{border-radius:12px;object-fit:cover;background:var(--s2)}
+.wk{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.wk .tag{flex:none}
+.moment.static{cursor:default}
+.prios{display:flex;flex-direction:column;gap:10px}
+.prio{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.prio .pn{width:26px;height:26px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font-size:16px;flex:none}
+.prio details summary{cursor:pointer;color:var(--fg2);font-size:13px;font-weight:700}
+.pl{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--fg2)}
+.prio .btn{align-self:flex-start}
+@media (min-width:760px){.ig{grid-template-columns:repeat(4,1fr)}.fgrid{grid-template-columns:repeat(4,1fr)}}

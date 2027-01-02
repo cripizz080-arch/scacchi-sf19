@@ -5,8 +5,8 @@
 # Variabili: OUT (cartella di lavoro), KS (keystore), KS_PASS (password, mai stampata), VCODE, VNAME, PKG.
 set -euo pipefail
 VARIANT=${1:-full}
-VCODE=${VCODE:-25}
-VNAME=${VNAME:-5.1.0}
+VCODE=${VCODE:-26}
+VNAME=${VNAME:-5.2.0}
 PKG=${PKG:-it.scacchi.sf19.campo}
 LABEL=${LABEL:-SF19 Campo}
 R=$(cd "$(dirname "$0")/.." && pwd)
@@ -19,7 +19,7 @@ export JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=
 W=$OUT/assets-$VARIANT/www; rm -rf "$OUT/assets-$VARIANT"; mkdir -p $W
 cd $R/app
 cp -r v5 fonts src $W/
-cp chess.js pieces.js icon.png openings.json puzzles.json drills.json motifs.json threats.json calc.json lines.json learn.json lab.json \
+cp chess.js pieces.js icon.png openings.json puzzles.json drills.json motifs.json threats.json calc.json lines.json learn.json lab.json hard.json \
    stockfish-19-lite-single.js stockfish-19-lite-single.wasm $W/
 if [ "$VARIANT" = full ]; then
   cp stockfish-19-single.js $W/

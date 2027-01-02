@@ -2,7 +2,8 @@
 import { Chess } from '../chess.js';
 import { Board } from './board.js';
 import * as C from './coach5.js';
-import { S, LS, save, loadData, data, itSan, esc, icon, pct, sound, confirmBox, toast } from './core.js';
+import { S, LS, save, loadData, loadHard, data, itSan, esc, icon, pct, sound, confirmBox, toast } from './core.js';
+import { TIERS, tierPool, tierTarget } from './plan5.js';
 import { TACTIC_THEORY } from '../src/train/tactics.js';
 import { dueCards } from '../src/train/srs.js';
 import * as Lab from './lab.js';
@@ -12,7 +13,7 @@ let SES = null, PZ = null, board = null, tickT = 0, nextT = 0;
 const main = () => document.getElementById('main');
 const goHome = () => window.dispatchEvent(new CustomEvent('sf:home'));
 const now = () => Date.now();
-const MODE_N = { tac: 'Tattica continua', calc: 'Calcolo alla cieca', threat: 'Minacce e difesa', review: 'I miei errori', lab: 'Laboratorio pattern' };
+const MODE_N = { tac: 'Tattica continua', calc: 'Calcolo alla cieca', threat: 'Minacce e difesa', review: 'I miei errori', lab: 'Laboratorio pattern', hard: 'Sfida avanzata' };
 
 /* ---------------- avvio ---------------- */
 
@@ -22,7 +23,7 @@ export function hasResume() {
 }
 export async function previewPlan(min) {
   const D = await loadData();
-  return C.planSession(S.st, { min, now: now(), themes: D.themes, have: { calc: D.blind.length > 0, vis: D.vis.length > 0, threat: D.threat.length > 0, lab: D.lab.cond.length > 0 } });
+  return C.planSession(S.st, { min, now: now(), themes: D.themes, bias: LS.get('gprof5')?.bias || null, have: { calc: D.blind.length > 0, vis: D.vis.length > 0, threat: D.threat.length > 0, lab: D.lab.cond.length > 0 } });
 }
 export async function startSession(min) {
   const plan = await previewPlan(min);
@@ -35,18 +36,25 @@ export async function resumeSession() {
   SES = { ...x, t0: now() - (x.elapsed || 0) };
   enter(); inter();
 }
+/** Sessione di una priorità del piano personale (plan5.sessionFor). */
+export async function startPlanned(plan) {
+  await loadData(); if (plan.blocks.some(b => b.k === 'hard')) await loadHard();
+  SES = { mode: 'plan', plan, pri: plan.pri, bi: 0, ii: 0, res: [], off: {}, mu0: S.st.mu, t0: now(), used: [], fi: 0 };
+  enter(); inter();
+}
 export async function startFree(mode, labKind = null) {
   await loadData();
-  const k = { tac: 'test', calc: 'calc', threat: 'threat', review: 'review', lab: 'lab' }[mode];
+  if (mode === 'hard') await loadHard();
+  const k = { tac: 'test', calc: 'calc', threat: 'threat', review: 'review', lab: 'lab', hard: 'hard' }[mode];
   if (mode === 'review' && !Object.keys(S.st.cards || {}).length) { toast('Nessun errore da ripassare: ottimo!'); return; }
-  SES = { mode: 'free', free: mode, labKind, plan: { min: 0, blocks: [{ k, n: Infinity }], focus: [] }, bi: 0, ii: 0, res: [], off: {}, mu0: S.st.mu, t0: now(), used: [], fi: 0 };
+  SES = { mode: 'free', free: mode, labKind, plan: { min: 0, blocks: [mode === 'hard' ? { k, n: Infinity, tier: labKind || 'adv' } : { k, n: Infinity }], focus: [] }, bi: 0, ii: 0, res: [], off: {}, mu0: S.st.mu, t0: now(), used: [], fi: 0 };
   enter(); next();
 }
 function enter() { document.body.classList.add('focus'); window.scrollTo(0, 0); clearInterval(tickT); tickT = setInterval(tick, 500); }
 function leave() { PZ?.unmount?.(); document.body.classList.remove('focus'); clearInterval(tickT); clearTimeout(nextT); SES = null; PZ = null; board = null; }
 function persist() {
   if (!SES || SES.mode !== 'plan') return;
-  LS.set('pro5sess', { mode: 'plan', plan: SES.plan, bi: SES.bi, ii: SES.ii, res: SES.res, off: SES.off, mu0: SES.mu0, used: SES.used.slice(-200), fi: SES.fi, elapsed: now() - SES.t0, saved: now() });
+  LS.set('pro5sess', { mode: 'plan', plan: SES.plan, pri: SES.pri || null, bi: SES.bi, ii: SES.ii, res: SES.res, off: SES.off, mu0: SES.mu0, used: SES.used.slice(-200), fi: SES.fi, elapsed: now() - SES.t0, saved: now() });
 }
 
 /* ---------------- intermezzo fra i blocchi ---------------- */
@@ -54,7 +62,9 @@ function persist() {
 function inter() {
   clearTimeout(nextT);
   const b = SES.plan.blocks[SES.bi], info = C.BLOCKS[b.k], N = SES.plan.blocks.length;
-  const extra = b.k === 'focus' ? `<div class="chips">${b.themes.map(t => `<span class="tag acc">${esc(C.themeName(t))}</span>`).join('')}</div>` : '';
+  const extra = (b.k === 'focus' ? `<div class="chips">${b.themes.map(t => `<span class="tag acc">${esc(C.themeName(t))}</span>`).join('')}</div>` : '')
+    + (b.k === 'hard' ? `<div class="chips"><span class="tag acc">${esc(TIERS[b.tier || 'adv'].n)}</span></div><p class="dim">${esc(TIERS[b.tier || 'adv'].why)}</p>` : '')
+    + (SES.pri ? `<p class="note">${icon('map', 's')} Piano: ${esc(SES.pri.title)}</p>` : '');
   const secs = 4;
   main().innerHTML = `<div class="inter" role="status">
     <div class="row"><span class="cap">Blocco ${SES.bi + 1} di ${N}</span><span class="grow"></span><button class="icobtn" data-exit aria-label="Esci">${icon('x')}</button></div>
@@ -78,8 +88,9 @@ async function choose() {
   const pickFrom = (list, target) => C.pick(list, target + off, st.seen, Math.random, used);
   let it = null, topic = null;
   if (b.k === 'review') {
-    const due = dueCards(st.cards, now()).filter(c => !used.has(c.id));
-    const list = due.length ? due : (SES.mode === 'free' ? Object.values(st.cards).filter(c => !used.has(c.id)).sort((a, b) => a.due - b.due) : []);
+    const mine = c => !b.origin || c.src?.origin?.w === b.origin; // sessione del piano: solo le posizioni di quella debolezza
+    const due = dueCards(st.cards, now()).filter(c => !used.has(c.id) && mine(c));
+    const list = due.length ? due : (SES.mode === 'free' || b.origin ? Object.values(st.cards).filter(c => !used.has(c.id) && mine(c)).sort((a, b) => a.due - b.due) : []);
     for (const c of list) {
       if (c.src?.kind === 'lab') { it = Lab.variant({ ...c.src, id: c.id }, D, st, used); topic = 'lab'; break; }
       it = c.src ? { ...c.src, id: c.id } : D.all.get(c.id); if (it) { topic = c.topic || it.topics?.[0]; break; }
@@ -91,9 +102,16 @@ async function choose() {
   } else if (b.k === 'focus') {
     const t = b.themes[SES.ii % b.themes.length] || D.themes[0];
     it = pickFrom(D.by[t] || [], C.targetFor(st, 'focus', t)); topic = t;
+  } else if (b.k === 'hard') {
+    // Sfida avanzata: fascia relativa al tuo livello, complessità minima, temi del piano se indicati
+    const pool = await loadHard(), tier = b.tier || 'adv';
+    let list = tierPool(pool, st.mu, tier);
+    if (b.themes?.length) { const f = list.filter(x => x.topics.some(t => b.themes.includes(t))); if (f.length >= 8) list = f; }
+    it = C.pick(list, tierTarget(st.mu, tier, off), st.seen, Math.random, used); topic = it?.topics?.[0] || 'combination';
   } else if (b.k === 'warm' || b.k === 'test') {
     const open = C.openThemes(st, D.themes);
-    let themes = open;
+    let themes = b.k === 'test' && b.themes?.length ? b.themes.filter(t => D.by[t]?.length) : open;
+    if (!themes.length) themes = open;
     if (b.k === 'warm') { const strong = open.filter(t => st.th[t] && st.th[t].n >= 3 && st.th[t].mu >= st.mu - 50); if (strong.length >= 3) themes = strong; }
     const t = themes[Math.floor(Math.random() * themes.length)];
     it = pickFrom(D.by[t], C.targetFor(st, b.k, t)); topic = t;
@@ -109,7 +127,8 @@ async function choose() {
     const last = SES.labLast;
     for (let k = 0; k < 6 && !it; k++) {
       const av = { ...hv }; if (last && !SES.labKind) av[last] = false;
-      const kind = L.planKinds(st, 1, av, Math.random, SES.labKind)[0] || 'fp';
+      if (b.kinds?.length) for (const x of Object.keys(av)) if (!b.kinds.includes(x)) av[x] = false;
+      const kind = L.planKinds(st, 1, av, Math.random, SES.labKind)[0] || b.kinds?.find(x => hv[x]) || 'fp';
       it = Lab.build(kind, D, st, used, off);
     }
     if (it) SES.labLast = it.lk; topic = 'lab';
@@ -165,6 +184,9 @@ function render(it, topic, b) {
   board.lock(false);
   setActs([['bulb', 'Suggerimento', hint], ['eye', 'Soluzione', giveUp]]);
   intro();
+  // da dove viene l'esercizio (origine diagnostica), visibile prima del tentativo senza svelare la soluzione
+  const o = it.origin, why = o ? `Da una tua partita${o.opp ? ' contro ' + esc(o.opp) : ''}${o.end ? ' del ' + new Date(o.end).toLocaleDateString('it-IT') : ''}, mossa ${Math.floor(o.k / 2) + 1}.` : it.hard ? `Sfida avanzata · difficoltà ${it.d} · soluzione verificata da Stockfish 19.` : '';
+  if (why) { const n = document.createElement('p'); n.className = 'note'; n.innerHTML = `${icon('help', 's')} ${why}`; $('.task').appendChild(n); }
 }
 
 const sideName = c => c === 'w' ? 'il Bianco' : 'il Nero';

@@ -1,14 +1,17 @@
 // Scacchi SF19 5 — guscio dell'app: navigazione, home, progressi, impostazioni.
 import * as C from './coach5.js';
 import { S, LS, save, savePrefs, applyPrefs, loadData, data, esc, icon, pct, toast, sheet, confirmBox } from './core.js';
-import { startSession, startFree, resumeSession, hasResume, previewPlan } from './drill.js';
+import { startSession, startFree, startPlanned, resumeSession, hasResume, previewPlan } from './drill.js';
+import { gamesHTML, gamesMount } from './games.js';
+import * as Q from './queue5.js';
+import { buildPlan, sessionFor, TIERS } from './plan5.js';
 import * as L from './lab5.js';
 import { playHTML, playMount, analyzeHTML, analyzeMount, analyzeRequest } from './play.js';
 import { hasFull } from './engine.js';
 import { dueCards } from '../src/train/srs.js';
 
-const VERSION = '5.1.0';
-const TABS = [['train', 'Allenamento', 'target'], ['play', 'Gioca', 'swords'], ['analyze', 'Analisi', 'search'], ['progress', 'Progressi', 'chart']];
+const VERSION = '5.2.0';
+const TABS = [['train', 'Allenamento', 'target'], ['play', 'Gioca', 'swords'], ['games', 'Partite', 'search'], ['progress', 'Progressi', 'chart']];
 let view = 'train';
 const main = () => document.getElementById('main');
 
@@ -23,12 +26,14 @@ function shell() {
 }
 export function go(v) {
   view = v; document.body.classList.remove('focus');
-  document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const tab = v === 'analyze' ? 'games' : v; // l'analisi di una singola partita sta dentro Partite
+  document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.v === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const rk = C.rankOf(S.st.mu); const r = document.getElementById('rk'); if (r) r.textContent = `${Math.round(S.st.mu)} · ${rk.n}`;
   const m = main();
   if (v === 'train') { m.innerHTML = homeHTML(); homeMount(); }
   else if (v === 'play') { m.innerHTML = playHTML(); playMount(); }
   else if (v === 'analyze') { m.innerHTML = analyzeHTML(); analyzeMount(); }
+  else if (v === 'games') { m.innerHTML = gamesHTML(); gamesMount(); }
   else if (v === 'progress') { m.innerHTML = progressHTML(); progressMount(); }
   window.scrollTo(0, 0);
 }
@@ -67,16 +72,16 @@ function homeHTML() {
       <div class="kpi"><span class="num">${streak}</span><span>Giorni di fila</span></div>
       <div class="kpi"><span class="num">${wk.sessions}</span><span>Sessioni sett.</span></div>
     </div>
-    <div class="card"><div class="head"><h2>Dove migliorare</h2><button class="btn sm ghost" data-go="progress">Tutto ${icon('right', 's')}</button></div>
-      <div class="weak">${weak.length ? weak.map(w => { const x = w.x; const v = x ? Math.round(x.mu) : null; const fr = x ? Math.max(.06, Math.min(1, (x.mu - 400) / 1800)) : .06; return `<div class="wrow"><b>${esc(C.themeName(w.t))}</b><span class="num">${x && x.n >= 3 ? v : '<span class="tag">nuovo</span>'}</span><div class="bar"><i style="width:${Math.round(fr * 100)}%;background:${x && x.n >= 3 && x.mu < st.mu - 80 ? 'var(--warn)' : 'var(--acc)'}"></i></div></div>`; }).join('') : '<p class="dim">Dopo la prima sessione qui compaiono i temi su cui lavorare.</p>'}</div>
-    </div>
+    ${planHTML(st, now, weak)}
     <div><span class="cap">Allenamento libero</span></div>
     <div class="free">
       <button class="fbtn" data-free="tac"><span class="ico">${icon('bolt')}</span><b>Tattica continua</b><small>Senza fine, la difficoltà segue te.</small></button>
       <button class="fbtn" data-free="calc"><span class="ico">${icon('eye')}</span><b>Calcolo alla cieca</b><small>Varianti intere senza muovere i pezzi.</small></button>
       <button class="fbtn" data-free="threat"><span class="ico">${icon('shield')}</span><b>Minacce e difesa</b><small>Leggi la mossa avversaria, poi fermala.</small></button>
-      <button class="fbtn wide" data-free="lab"><span class="ico">${icon('brain')}</span><b>Laboratorio pattern</b><small>Riconosci i motivi, trova le condizioni, confronta le candidate, leggi l’avversario. Prima della risposta dici quanto sei sicuro.</small></button>
       <button class="fbtn" data-free="review"><span class="ico">${icon('repeat')}</span><b>I miei errori</b><small>${due ? `${due} da ripassare adesso` : `${Object.keys(st.cards || {}).length} in memoria`}</small></button>
+      <button class="fbtn wide" data-free="lab"><span class="ico">${icon('brain')}</span><b>Laboratorio pattern</b><small>Riconosci i motivi, trova le condizioni, confronta le candidate, leggi l’avversario. Prima della risposta dici quanto sei sicuro.</small></button>
+      <button class="fbtn wide" data-hard><span class="ico">${icon('trophy')}</span><b>Sfida avanzata</b><small>Advanced, Expert, Elite: sopra il tuo livello ordinario, più motivi insieme, mosse tranquille e difese nascoste. Soluzioni verificate da Stockfish 19.</small></button>
+
     </div>
   </div>`;
 }
@@ -85,6 +90,9 @@ async function homeMount() {
   m.querySelector('#resume')?.addEventListener('click', () => resumeSession());
   m.querySelector('#start').onclick = () => startSession(S.pr.min);
   m.querySelectorAll('[data-free]').forEach(b => b.onclick = () => startFree(b.dataset.free));
+  m.querySelector('[data-hard]')?.addEventListener('click', hardSheet);
+  m.querySelectorAll('[data-pri]').forEach(b => b.onclick = () => startPri(b.dataset.pri));
+  m.querySelector('#pgo')?.addEventListener('click', () => go('games'));
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   m.querySelectorAll('#dur [data-m]').forEach(b => b.onclick = () => { S.pr.min = +b.dataset.m; savePrefs(); m.querySelectorAll('#dur [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); m.querySelector('#start').innerHTML = `${icon('play')} Inizia · ${S.pr.min} minuti`; drawPlan(); });
   const hadData = !!data();
@@ -95,7 +103,52 @@ async function homeMount() {
 }
 async function drawPlan() {
   const p = await previewPlan(S.pr.min); const el = main().querySelector('#plan'); if (!el) return;
-  el.innerHTML = p.blocks.map(b => { const i = C.BLOCKS[b.k]; const sub = b.k === 'focus' ? b.themes.map(C.themeName).join(' · ') : i.why; return `<div class="pstep"><span class="ico">${icon(i.icon, 's')}</span><span class="t"><b>${esc(i.n)}</b><small>${esc(sub)}</small></span><span class="num">${b.n}</span></div>`; }).join('');
+  el.innerHTML = p.blocks.map(b => { const i = C.BLOCKS[b.k]; const sub = b.k === 'focus' ? b.themes.map(C.themeName).join(' · ') + (p.fromGames?.length ? ' · dalle tue partite' : '') : i.why; return `<div class="pstep"><span class="ico">${icon(i.icon, 's')}</span><span class="t"><b>${esc(i.n)}</b><small>${esc(sub)}</small></span><span class="num">${b.n}</span></div>`; }).join('');
+}
+
+/* ================= IL MIO PIANO ================= */
+
+let PLAN = [];
+function planHTML(st, now, weak) {
+  const gp = LS.get('gprof5'), D = data();
+  const log30 = (st.log || []).filter(x => x.t >= now - 30 * C.DAY && String(x.topic).startsWith('lab:'));
+  const by = {}; for (const x of log30) { const k = x.topic.slice(4); (by[k] ||= { n: 0, ok: 0 }).n++; by[k].ok += x.ok; }
+  const labWeak = Object.entries(by).filter(([, v]) => v.n >= 8 && v.ok / v.n < 0.6).map(([k, v]) => ({ kind: k, name: L.KINDS[k]?.n || k, n: v.n, acc: v.ok / v.n })).sort((a, b) => a.acc - b.acc);
+  PLAN = buildPlan(gp, st, { themeName: C.themeName, weakThemes: D ? C.weakThemes(st, D.themes, now, 6, gp?.bias) : weak, labWeak, now });
+  const fmtD = t => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  const cards = Object.values(st.cards || {});
+  const weakList = `<div class="weak">${weak.length ? weak.map(w => { const x = w.x; const v = x ? Math.round(x.mu) : null; const fr = x ? Math.max(.06, Math.min(1, (x.mu - 400) / 1800)) : .06; return `<div class="wrow"><b>${esc(C.themeName(w.t))}</b><span class="num">${x && x.n >= 3 ? v : '<span class="tag">nuovo</span>'}</span><div class="bar"><i style="width:${Math.round(fr * 100)}%;background:${x && x.n >= 3 && x.mu < st.mu - 80 ? 'var(--warn)' : 'var(--acc)'}"></i></div></div>`; }).join('') : '<p class="dim">Dopo la prima sessione qui compaiono i temi su cui lavorare.</p>'}</div>`;
+  return `<div class="card"><div class="head"><h2>${icon('map', 's')} Il mio piano</h2><button class="btn sm ghost" data-go="progress">Progressi ${icon('right', 's')}</button></div>
+    ${PLAN.length ? `<p class="dim" style="font-size:13px">Ogni priorità nasce da una debolezza osservata${gp?.games ? ` in ${gp.games} partite analizzate e` : ''} negli esercizi. La sessione automatica qui sopra ne tiene già conto.</p>
+      <div class="prios">${PLAN.map((p, i) => { const gc = cards.filter(c => c.src?.origin?.w === p.id); const nx = gc.length ? Math.min(...gc.map(c => c.due)) : null;
+        return `<div class="prio"><div class="row"><span class="num pn">${i + 1}</span><b class="grow">${esc(p.title)}</b><span class="tag ${p.src === 'partite' ? 'acc' : 'info'}">${p.src === 'partite' ? 'dalle partite' : 'dagli esercizi'}</span></div>
+          <p class="dim" style="font-size:13px">${esc(p.why)}</p>
+          <details><summary>Obiettivo, livello e ripasso</summary><ul class="pl">
+            <li><b>Obiettivo:</b> ${esc(p.goal.text)}</li>
+            <li><b>Cosa alleni:</b> ${esc([...p.themes.map(C.themeName), ...p.lab.map(k => L.KINDS[k]?.n || k)].join(', ') || 'posizioni delle tue partite')}</li>
+            <li><b>Difficoltà:</b> ${p.level} (livello generale ${Math.round(st.mu)})</li>
+            <li><b>Finora:</b> ${p.prev ? `${Math.round(p.prev.acc * 100)}% su ${p.prev.n} esercizi collegati` : 'nessun esercizio collegato ancora'}</li>
+            <li><b>Confidenza della diagnosi:</b> ${esc(p.conf.k)}</li>
+            <li><b>Prossimo ripasso:</b> ${nx ? (nx <= now ? 'adesso' : fmtD(nx)) : gc.length ? '–' : 'nessuna posizione delle tue partite in ripasso'}${gc.length ? ` · ${gc.length} posizioni tue` : ''}</li></ul></details>
+          <button class="btn sm pri" data-pri="${i}">${icon('play', 's')} Allena questa priorità</button></div>`; }).join('')}</div>`
+    : `<p class="dim" style="font-size:13px">${gp?.games ? 'Dalle partite analizzate non emerge ancora una debolezza con confidenza sufficiente.' : 'Collega Chess.com (o importa le tue partite) in <b>Partite</b>: il piano nascerà dai tuoi errori reali.'} Intanto, i temi su cui lavorare negli esercizi:</p>${weakList}
+      ${gp?.games ? '' : `<button class="btn" id="pgo">${icon('link', 's')} Collega le mie partite</button>`}`}
+  </div>`;
+}
+function startPri(i) {
+  const p = PLAN[+i]; if (!p) return;
+  const gc = Object.values(S.st.cards || {}).filter(c => c.src?.origin?.w === p.id).length;
+  startPlanned(sessionFor(p, { min: S.pr.min, haveHard: true, gameCards: gc }));
+}
+function hardSheet() {
+  const el = document.createElement('div'); el.className = 'sheet';
+  el.innerHTML = `<div class="pan" role="dialog" aria-modal="true" aria-label="Sfida avanzata"><div class="head"><h2>${icon('trophy', 's')} Sfida avanzata</h2><button class="icobtn" data-x aria-label="Chiudi">${icon('x')}</button></div>
+    <p class="muted">Le fasce sono relative al tuo livello di allenamento (${Math.round(S.st.mu)}) e sono etichette interne di SF19: non certificano un Elo.</p>
+    ${Object.entries(TIERS).map(([k, t]) => `<button class="li" data-t="${k}"><span class="t"><b>${t.n}</b><small>${esc(t.why)} Difficoltà circa ${Math.round(S.st.mu + t.gap[0])}–${Math.round(S.st.mu + t.gap[1])}.</small></span>${icon('right', 's')}</button>`).join('')}</div>`;
+  document.body.appendChild(el);
+  el.onclick = e => { if (e.target === el) el.remove(); };
+  el.querySelector('[data-x]').onclick = () => el.remove();
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { el.remove(); startFree('hard', b.dataset.t); });
 }
 
 /* ================= PROGRESSI ================= */
@@ -235,5 +288,6 @@ async function boot() {
   if (!S.pr.engineSet) hasFull().then(f => { if (f && !S.pr.engineSet && S.pr.engine !== 'full') { S.pr.engine = 'full'; savePrefs(); } });
   loadData().then(() => { if (view === 'train' && !document.body.classList.contains('focus')) { const w = main().querySelector('.weak'); if (w) { const tmp = document.createElement('div'); tmp.innerHTML = homeHTML(); const nw = tmp.querySelector('.weak'); if (nw) w.replaceWith(nw); } } });
   setTimeout(autostart, 400);
+  Q.autoStart(); // sincronizzazione e analisi delle partite in background
 }
 boot();

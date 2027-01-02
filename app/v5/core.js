@@ -58,6 +58,21 @@ export function loadData() {
     return DATA;
   })();
 }
+let HARD_P = null;
+/**
+ * Serbatoio della Sfida avanzata: puzzle dell'app più ricchi (più motivi, più mosse) e puzzle difficili verificati
+ * con Stockfish 19 (hard.json). Si carica solo quando serve. cx = complessità (mosse da trovare, motivi, mosse tranquille).
+ */
+export function loadHard() {
+  return HARD_P ||= (async () => {
+    const D = await loadData(), hard = await j('hard.json');
+    const local = [...D.all.values()].filter(x => x.kind === 'line' && x.moves?.length >= 3 && x.topics.length)
+      .map(x => ({ ...x, cx: +(Math.ceil(x.moves.length / 2) + 0.8 * Math.min(4, x.topics.length)).toFixed(1) }));
+    const ext = (hard || []).map(x => ({ id: x.id, fen: x.fen, moves: x.moves, accept: x.accept || [], d: x.d, topics: x.topics, tags: x.tags || [], cx: x.cx, kind: 'line', hard: true }));
+    for (const x of ext) D.all.set(x.id, x);
+    return [...local, ...ext];
+  })();
+}
 export const data = () => DATA;
 
 /* ---------------- notazione italiana ---------------- */
@@ -95,6 +110,10 @@ const P = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
 };
 export const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;

@@ -1,3 +1,15 @@
+5.2.0 — Le tue partite, il tuo piano.
+
+- Nuova sezione "Partite": collega Chess.com con il tuo nome utente (solo dati pubblici, API ufficiale, nessuna password). Importa lo storico, sincronizza da sola le partite nuove (a ogni apertura, ogni giorno, ogni settimana o solo a mano), senza doppioni. Scegli le cadenze (rapid, blitz, bullet, daily) e se importare solo le classificate. Importazione manuale di PGN, anche tanti insieme.
+- Analisi automatica in background con Stockfish 19: si ferma da sola durante esercizi e partite o con la batteria scarica e riprende da dove era rimasta. Tre profondità a scelta.
+- Per ogni tua mossa: errore, imprecisione, occasione mancata, unica mossa difensiva, causa probabile (tattica, calcolo, difesa, strategia, tempo se il PGN ha gli orologi) e variante corretta.
+- "La mia intelligenza scacchistica": stato del collegamento, partite importate e da analizzare, errori ricorrenti, motivi deboli e consolidati (occasioni mancate rispetto alle occasioni avute), andamento, precisione per categoria, colore e fase, calcolo, progressi. Filtri per cadenza e colore: le cadenze non si mescolano.
+- Archivio con filtri per colore, avversario, data, cadenza, risultato e fascia Elo.
+- "Il mio piano": fino a 5 priorità, ognuna nata da una debolezza osservata, con il motivo, la confidenza della diagnosi, l'obiettivo misurabile, i risultati e il prossimo ripasso. Si avvia con un tocco. La sessione automatica tiene conto delle partite.
+- I tuoi errori diventano esercizi e ricordano da quale partita vengono.
+- Nuova "Sfida avanzata" (Advanced, Expert, Elite, relative al tuo livello): 2.407 nuovi puzzle difficili (rating Lichess 1850–2900), ognuno controllato di nuovo con Stockfish 19.
+- Aggiornamento sopra la 5.1: i dati restano.
+
 5.1.0 — Laboratorio pattern.
 
 - Nuovo "Laboratorio pattern", nella sessione automatica e come modalità libera. Otto tipi di esercizio: riconosci il motivo, condizioni necessarie (quale pezzo serve davvero), funziona o no, differenza minima fra due posizioni, candidate a confronto (la mossa forzante non è sempre la migliore), prospettiva avversaria, strutture di pedoni, memoria della posizione.

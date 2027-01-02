@@ -1,0 +1,1 @@
+Partite: collegamento a Chess.com (API pubblica), analisi automatica con Stockfish 19, profilo delle debolezze con confidenza, piano personale e Sfida avanzata con 2.407 puzzle difficili verificati.

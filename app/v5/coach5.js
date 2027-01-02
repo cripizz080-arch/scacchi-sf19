@@ -37,6 +37,7 @@ export const BLOCKS = {
   vis: { n: 'Visualizzazione', why: 'Immagini le mosse annunciate, poi trovi la migliore.', icon: 'scan' },
   threat: { n: 'Minacce e difesa', why: 'Prima capisci cosa vuole l’avversario, poi lo fermi.', icon: 'shield' },
   lab: { n: 'Laboratorio pattern', why: 'Esercizi diversi dal solito: riconosci, confronta, trova le condizioni. Prima di vedere la risposta dici quanto sei sicuro.', icon: 'brain' },
+  hard: { n: 'Sfida avanzata', why: 'Sopra il tuo livello ordinario: più motivi insieme, mosse tranquille, difese nascoste. Le soluzioni sono verificate da Stockfish 19.', icon: 'trophy' },
   test: { n: 'Prova finale', why: 'Tema nascosto e un po’ sopra il tuo livello: come in partita.', icon: 'flag' },
 };
 
@@ -138,11 +139,13 @@ export function record(st, a, now) {
 /* ---------------- Temi deboli ---------------- */
 
 /** Temi aperti per questo livello: tutti quelli già incontrati più i primi dell'ordine didattico. */
-export function openThemes(st, available) {
+export function openThemes(st, available, bias = null) {
   const has = new Set(available);
   const k = clamp(4 + Math.floor((st.mu - 700) / 60), 4, ORDER.length);
   const set = new Set(ORDER.slice(0, k).filter(t => has.has(t)));
   for (const t of Object.keys(st.th)) if (has.has(t)) set.add(t);
+  // un motivo che manchi nelle tue partite si apre subito, anche se è più avanti nel percorso
+  for (const t of Object.keys(bias || {})) if (has.has(t)) set.add(t);
   return [...set];
 }
 
@@ -157,8 +160,8 @@ export function need(st, t, now) {
 }
 
 /** Le debolezze principali, ordinate. */
-export function weakThemes(st, available, now, k = 5) {
-  return openThemes(st, available).map(t => ({ t, need: need(st, t, now), x: st.th[t] || null }))
+export function weakThemes(st, available, now, k = 5, bias = null) {
+  return openThemes(st, available, bias).map(t => ({ t, need: need(st, t, now) + (bias?.[t] || 0), x: st.th[t] || null, games: !!bias?.[t] }))
     .sort((a, b) => b.need - a.need).slice(0, k);
 }
 
@@ -177,7 +180,7 @@ export function planSession(st, c) {
   // meno ripassi disponibili → più lavoro sui punti deboli
   const rv = Math.min(base.review || 0, due);
   if (base.review) { base.focus += base.review - rv; base.review = rv; }
-  const weak = weakThemes(st, c.themes, c.now, 4);
+  const weak = weakThemes(st, c.themes, c.now, 4, c.bias);
   // evita di ripetere identico il focus dell'ultima sessione quando c'è un'alternativa vicina
   const last = st.sessions?.[st.sessions.length - 1]?.focus || [];
   let focus = weak.slice(0, 2).map(w => w.t);
@@ -190,13 +193,14 @@ export function planSession(st, c) {
     if (k === 'lab' && !c.have?.lab) continue; // il laboratorio entra solo se i suoi dati sono caricati
     blocks.push(k === 'focus' ? { k, n, themes: focus } : { k, n });
   }
-  return { min, blocks, focus, total: blocks.reduce((a, b) => a + b.n, 0) };
+  const fromGames = focus.filter(t => c.bias?.[t]);
+  return { min, blocks, focus, fromGames, total: blocks.reduce((a, b) => a + b.n, 0) };
 }
 
 /** Difficoltà desiderata per un blocco, prima della regolazione in corsa. */
 export function targetFor(st, k, topic) {
   const mu = topic && st.th[topic] ? (st.th[topic].mu * 0.6 + st.mu * 0.4) : st.mu;
-  return Math.round({ warm: mu - 260, review: mu, focus: mu - 40, calc: st.mu - 150, lab: st.mu - 100, vis: st.mu - 120, threat: st.mu - 80, test: st.mu + 80 }[k] ?? mu);
+  return Math.round({ warm: mu - 260, review: mu, focus: mu - 40, calc: st.mu - 150, lab: st.mu - 100, vis: st.mu - 120, threat: st.mu - 80, test: st.mu + 80, hard: st.mu + 275 }[k] ?? mu);
 }
 
 /** Regolazione in corsa (scala adattiva, punta all'80% circa di riuscita). */
