@@ -1,0 +1,130 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Allenamento intensivo di scacchi per Android con Stockfish 19. Gratis, senza pubblicità."><title>Scacchi SF19 per Android</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+body{margin:0}a.btn{text-decoration:none}
+section.card ul{margin:0;padding-left:20px;color:var(--fg-2);display:flex;flex-direction:column;gap:6px}section.card p{color:var(--fg-2);margin:0}section.card b{color:var(--fg)}
+/* Pagina singola, centrata: icona, due versioni da scaricare, passi di installazione. Tema scuro voluto, come l'app. */
+:root{
+  color-scheme:dark;
+  --bg:#0A0C0F; --card:#12161B; --card-2:#1A1F26; --line:#262D37; --fg:#EDF1F5; --fg-2:#A9B2BD; --fg-3:#6D7885;
+  --accent:#C8F031; --accent-d:#7E9A12; --accent-h:#D8FA5A; --err:#FF5C61;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;gap:16px;align-items:center}
+.head img{width:72px;height:72px;flex:none}
+h1{margin:0;font-size:24px;line-height:1.15;text-wrap:balance}
+.sub{color:var(--fg-3);font-size:13px;font-weight:600}
+.ver{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
+.ver.main{border-color:var(--accent)}
+.ver-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ver-h b{font-size:17px}
+.size{font-weight:800;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ver p{margin:0;color:var(--fg-2);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:10px;padding:14px;
+  background:var(--accent);color:#0A0C0F;font:800 17px var(--font);box-shadow:0 4px 0 var(--accent-d);cursor:pointer}
+.btn:hover{background:var(--accent-h)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-d)}
+.btn.alt{background:#232A33;color:#EDF1F5;box-shadow:0 4px 0 #12161B}
+.btn.alt:hover{background:#2C3440}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bar{height:8px;border-radius:4px;background:var(--card-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.msg{min-height:20px;font-weight:700;font-size:14px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.msg.err{color:var(--err)}.msg.ok{color:var(--accent-h)}
+.card{background:var(--card);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:16px}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:var(--fg-2)}
+ol b{color:var(--fg)}
+.note{font-size:13px;color:var(--fg-3);margin:0}
+.pitch{margin:0;font-size:17px;color:var(--fg-2)}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-4px}
+.shots img{height:330px;width:auto;border-radius:12px;scroll-snap-align:start;flex:none}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.feat div{background:var(--card);border-radius:12px;padding:12px 14px}
+.feat b{display:block;font-size:15px}
+.feat span{font-size:14px;color:var(--fg-2)}
+h1,h2{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.01em;text-transform:uppercase}h1{font-size:30px}.card h2{font-size:20px}
+</style></head><body>
+
+<main>
+  <div class="head">
+    <img src="icon.png" alt="">
+    <div><h1>SF19 Campo</h1><div class="sub">Versione 5.2.0 · Android 7.0 o successivo</div></div>
+  </div>
+  <p class="pitch">Un campo di allenamento di scacchi che lavora da solo. Apri l’app, scegli i minuti e SF19 prepara la sessione: riscaldamento, ripasso dei tuoi errori, i temi deboli, calcolo alla cieca, minacce, prova finale. La difficoltà si regola esercizio per esercizio con Stockfish 19. Gratis, senza pubblicità e senza account.</p>
+  <div class="shots" aria-label="Schermate dell’app">
+    <img src="s-1-home.jpg" alt="Home con la sessione automatica di oggi"><img src="s-10-partite.jpg" alt="La mia intelligenza scacchistica dalle partite di Chess.com"><img src="s-11-errori.jpg" alt="Errori di una partita spiegati"><img src="s-12-sfida.jpg" alt="Sfida avanzata"><img src="s-7-laboratorio.jpg" alt="Laboratorio pattern: quale pezzo fa funzionare la combinazione"><img src="s-8-candidate.jpg" alt="Candidate a confronto con le valutazioni di Stockfish 19"><img src="s-9-misure.jpg" alt="Le misure del laboratorio"><img src="s-2-esercizio.jpg" alt="Esercizio a tutto schermo"><img src="s-3-resoconto.jpg" alt="Resoconto della sessione"><img src="s-4-analisi.jpg" alt="Analisi di una partita con l’errore e la mossa giusta"><img src="s-5-progressi.jpg" alt="Progressi con l’andamento del livello"><img src="s-6-gioca.jpg" alt="Partita contro Stockfish 19">
+  </div>
+  <div class="feat">
+    <div><b>Sessione automatica</b><span>Si avvia all’apertura (puoi annullare): 10, 20, 30 o 45 minuti in blocchi, senza scegliere niente.</span></div>
+    <div><b>Difficoltà che ti segue</b><span>Sale quando risolvi in fretta, scende quando sbagli. Il livello è una stima interna, non un Elo.</span></div>
+    <div><b>Calcolo e minacce</b><span>Varianti intere alla cieca, visualizzazione, e posizioni in cui prima leggi la minaccia avversaria e poi la fermi.</span></div>
+    <div><b>Le tue partite di Chess.com</b><span>Nuovo nella 5.2: collega il tuo nome utente (solo dati pubblici), SF19 importa e analizza le partite con Stockfish 19, trova le debolezze con la loro confidenza e costruisce il tuo piano. Più la Sfida avanzata con 2.407 puzzle difficili verificati.</span></div>
+    <div><b>Laboratorio pattern</b><span>Nuovo nella 5.1: quale pezzo fa funzionare la combinazione, funziona o no, differenza minima, candidate a confronto, memoria. Posizioni verificate con Stockfish 19; prima della risposta dici quanto sei sicuro.</span></div>
+    <div><b>Gli errori tornano</b><span>Ogni sbaglio rientra nel ripasso al momento giusto, finché non lo risolvi stabilmente.</span></div>
+    <div><b>Gioca e analizza</b><span>Partite contro Stockfish 19 da 400 a 3200, con orologio. Ogni errore spiegato e trasformato in esercizio.</span></div>
+    <div><b>Funziona offline</b><span>Oltre 9.400 esercizi verificati. Stockfish 19 gira sul telefono. Nessun dato raccolto.</span></div>
+  </div>
+
+  <section class="card" style="border:1px solid var(--accent)">
+    <h2>Hai già Scacchi SF19 4.0?</h2>
+    <p>La 5.0 si chiama <b>SF19 Campo</b> e si installa <b>accanto</b> alla vecchia, senza toccarla. Per portare i tuoi progressi:</p>
+    <ol><li>Nella vecchia app apri <b>Allena</b>, in fondo tocca <b>Copia backup</b>.</li><li>In SF19 Campo apri l’ingranaggio, tocca <b>Importa</b>, incolla e tocca di nuovo <b>Importa</b>.</li><li>Quando ti va, disinstalla la vecchia.</li></ol>
+  </section>
+
+  <section class="ver main">
+    <div class="ver-h"><b>Completa</b><span class="size">79 MB</span></div>
+    <p>Stockfish 19 con la rete neurale grande, la più forte, già dentro l’app. Contiene anche il motore Lite.</p>
+    <a class="btn" href="https://github.com/cripizz080-arch/scacchi-sf19/releases/latest/download/ScacchiSF19-completa.apk">Scarica la completa</a>
+  </section>
+  <section class="ver">
+    <div class="ver-h"><b>Leggera</b><span class="size">2,5 MB</span></div>
+    <p>Solo Stockfish 19 Lite. Si scarica in un attimo, ideale con poca connessione.</p>
+    <a class="btn alt" href="https://github.com/cripizz080-arch/scacchi-sf19/releases/latest/download/ScacchiSF19-leggera.apk">Scarica la leggera</a>
+  </section>
+
+  <div class="card">
+    <h2>Come installarla</h2>
+    <ol>
+      <li>Tocca un pulsante: scarichi direttamente <b>ScacchiSF19.apk</b>.</li>
+      <li>Apri il file dalla notifica o da <b>Download</b>. Se Android lo chiede, attiva <b>Consenti da questa fonte</b>.</li>
+      <li>Tocca <b>Installa</b> (o <b>Aggiorna</b>). Se Play Protect avvisa che l’app è sconosciuta, tocca <b>Installa comunque</b>: succede a tutte le app fuori dal Play Store.</li>
+    </ol>
+    <p class="note">Gli aggiornamenti futuri di SF19 Campo si installano sopra questa versione e tengono i tuoi progressi.</p>
+  </div>
+<section class="card" id="privacy">
+    <h2>Informativa sulla privacy</h2>
+    <p>Scacchi SF19 funziona interamente sul tuo telefono. Non chiede di creare un account, non raccoglie dati personali, non contiene pubblicità, statistiche d’uso o strumenti di tracciamento di terzi.</p>
+    <ul>
+      <li><b>Cosa resta sul telefono:</b> progressi, punteggi, esercizi svolti, partite che inserisci o importi, impostazioni. Sono salvati solo nella memoria dell’app sul dispositivo e non vengono inviati a nessun server.</li>
+      <li><b>Motore Stockfish:</b> gira sul telefono; le posizioni che analizzi non escono dal dispositivo.</li>
+      <li><b>Backup:</b> le funzioni “Esporta” e “Copia backup” copiano i tuoi dati negli appunti solo quando le tocchi tu; dove incollarli lo decidi tu.</li>
+      <li><b>Link esterni:</b> se tocchi un link a un sito esterno, si apre nel browser e vale l’informativa di quel sito.</li>
+      <li><b>Cancellazione:</b> disinstallando l’app o cancellandone i dati dalle impostazioni di Android, tutto viene eliminato.</li>
+      <li><b>Minori:</b> l’app non raccoglie dati di nessuno, minori compresi.</li>
+    </ul>
+    <p>Se l’informativa cambia, la nuova versione sarà pubblicata su questa pagina con la data aggiornata.</p>
+  </section>
+
+  <section class="card" id="licenze">
+    <h2>Software libero e licenze</h2>
+    <p>Scacchi SF19 è software libero, distribuito secondo la <b>GNU General Public License versione 3</b>: puoi usarlo, studiarlo, modificarlo e ridistribuirlo alle condizioni della licenza. È fornito senza alcuna garanzia.</p>
+    <ul>
+      <li><b>Stockfish 19</b> (GPL v3), nella versione WebAssembly di stockfish.js: <a href="https://github.com/official-stockfish/Stockfish">github.com/official-stockfish/Stockfish</a> e <a href="https://github.com/nmrugg/stockfish.js">github.com/nmrugg/stockfish.js</a>. Questa app non è l’app ufficiale di Stockfish né è affiliata ai suoi autori.</li>
+      <li><b>chess.js</b> 1.4.0 (licenza BSD 2 clausole).</li>
+      <li><b>Puzzle:</b> database pubblico dei puzzle di Lichess (CC0), più posizioni generate e verificate con Stockfish.</li>
+      <li><b>Pezzi:</b> disegni di Colin M.L. Burnett (GPL/BSD/GFDL).</li>
+    </ul>
+  </section>
+
+  
+  <p class="note"><a href="https://github.com/cripizz080-arch/scacchi-sf19" style="color:#E9BE6C">Codice sorgente su GitHub</a> · software libero GPL v3</p>
+</main>
+
+</body></html>
